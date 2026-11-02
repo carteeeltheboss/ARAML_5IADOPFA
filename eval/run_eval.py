@@ -482,9 +482,19 @@ def run_memory_eval(
         shutil.rmtree(temp_dir, ignore_errors=True)
 
 
+def run_bandit_eval(
+    num_steps: int = 500,
+    seed: int = 42,
+    out_dir: Path | str = "results",
+) -> dict[str, Any]:
+    """Run contextual bandit simulation and evaluate regret and convergence."""
+    from learning.simulator import run_bandit_simulation
+    return run_bandit_simulation(num_steps=num_steps, seed=seed, out_dir=out_dir)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluation Suite for Personal Assistant MARL")
-    parser.add_argument("--suite", default="all", help="'rag', 'ocr', 'agents', 'memory', or 'all'")
+    parser.add_argument("--suite", default="all", help="'rag', 'ocr', 'agents', 'memory', 'bandit', or 'all'")
     args = parser.parse_args()
 
     if args.suite in ("rag", "all"):
@@ -495,6 +505,8 @@ def main() -> None:
         run_agents_eval()
     if args.suite in ("memory", "all"):
         run_memory_eval()
+    if args.suite in ("bandit", "all"):
+        run_bandit_eval()
 
 
 
