@@ -9,9 +9,12 @@ import argparse
 import csv
 import json
 import logging
+import sys
 import time
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from memory.ingest import DocumentIngestionPipeline
 from memory.store import KnowledgeStore
@@ -342,9 +345,146 @@ def run_ocr_eval(
     return summary
 
 
+def run_memory_eval(
+    samples_path: Path | str = "eval/datasets/memory_samples.json",
+    out_dir: Path | str = "results",
+) -> dict[str, Any]:
+    """Benchmark episodic memory, user feedback capture, and DPO preference generation."""
+    logger.info("=== Running Memory & Preference Personalization Evaluation ===")
+    samples_file = Path(samples_path)
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    with open(samples_file, "r", encoding="utf-8") as f:
+        samples = json.load(f)
+
+    import tempfile
+    import shutil
+    from memory.episodes import EpisodicMemory
+    from learning.feedback import FeedbackManager
+    from core.style import StyleAdapter
+
+    temp_dir = Path(tempfile.mkdtemp(prefix="marl_mem_eval_"))
+    chroma_dir = temp_dir / "chroma"
+    db_file = temp_dir / "twin.db"
+
+    try:
+        mem = EpisodicMemory(persist_dir=chroma_dir, sqlite_db_path=db_file)
+        adapter = StyleAdapter()
+
+        total_episodes = len(samples)
+        positive_count = 0
+        negative_count = 0
+        pairs_generated = 0
+        retrieval_latencies: list[float] = []
+        eval_records = []
+
+        # 1. Ingest interactions and feedback
+        for s in samples:
+            ep = mem.add_episode(
+                query=s["query"],
+                response=s["response"],
+                route=s["route"],
+                tools_used=s["tools_used"],
+                reward=float(s["rating"]),
+                episode_id=s["id"],
+            )
+            # Record feedback and correction
+            mem.update_feedback(
+                episode_id=s["id"],
+                rating=s["rating"],
+                comment=s.get("comment"),
+                corrected_text=s.get("corrected_text"),
+            )
+            if s["rating"] > 0:
+                positive_count += 1
+            elif s["rating"] < 0:
+                negative_count += 1
+
+        # 2. Test Exemplar Retrieval
+        retrieval_successes = 0
+        for s in samples:
+            if s["rating"] > 0:
+                t0 = time.perf_counter()
+                exemplars = mem.get_positive_exemplars(s["query"], top_k=1)
+                dt_ms = (time.perf_counter() - t0) * 1000.0
+                retrieval_latencies.append(dt_ms)
+
+                is_retrieved = len(exemplars) > 0 and exemplars[0].reward >= 1.0
+                if is_retrieved:
+                    retrieval_successes += 1
+
+                eval_records.append({
+                    "id": s["id"],
+                    "query": s["query"],
+                    "rating": s["rating"],
+                    "has_correction": bool(s.get("corrected_text")),
+                    "exemplar_retrieved": is_retrieved,
+                    "retrieval_latency_ms": round(dt_ms, 2),
+                })
+            else:
+                eval_records.append({
+                    "id": s["id"],
+                    "query": s["query"],
+                    "rating": s["rating"],
+                    "has_correction": bool(s.get("corrected_text")),
+                    "exemplar_retrieved": False,
+                    "retrieval_latency_ms": 0.0,
+                })
+
+        # 3. Export DPO pairs
+        dpo_out = out_dir / "prefs.jsonl"
+        mem.feedback_manager.export_dpo_jsonl(dpo_out)
+        pref_pairs = mem.feedback_manager.get_preference_pairs()
+        pairs_generated = len(pref_pairs)
+
+        # 4. Infer style adaptation
+        adapted_profile = adapter.infer_profile_from_preferences(pref_pairs)
+
+        avg_latency = (
+            sum(retrieval_latencies) / len(retrieval_latencies)
+            if retrieval_latencies
+            else 0.0
+        )
+        exemplar_recall = (
+            retrieval_successes / positive_count if positive_count > 0 else 0.0
+        )
+
+        summary = {
+            "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "total_episodes": total_episodes,
+            "positive_feedback_count": positive_count,
+            "negative_feedback_count": negative_count,
+            "dpo_preference_pairs_created": pairs_generated,
+            "exemplar_retrieval_precision": round(exemplar_recall, 4),
+            "avg_retrieval_latency_ms": round(avg_latency, 2),
+            "adapted_conciseness": adapted_profile.conciseness,
+            "adapted_tone": adapted_profile.tone,
+        }
+
+        with open(out_dir / "memory_eval.json", "w", encoding="utf-8") as f:
+            json.dump({"summary": summary, "records": eval_records}, f, indent=2)
+
+        with open(out_dir / "memory_eval.csv", "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=list(eval_records[0].keys()))
+            writer.writeheader()
+            writer.writerows(eval_records)
+
+        logger.info(
+            "Memory Eval complete: %d episodes, %d DPO pairs, Exemplar Recall=%.1f%%, Latency=%.2fms",
+            total_episodes,
+            pairs_generated,
+            exemplar_recall * 100,
+            avg_latency,
+        )
+        return summary
+    finally:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluation Suite for Personal Assistant MARL")
-    parser.add_argument("--suite", default="all", help="'rag', 'ocr', or 'all'")
+    parser.add_argument("--suite", default="all", help="'rag', 'ocr', 'agents', 'memory', or 'all'")
     args = parser.parse_args()
 
     if args.suite in ("rag", "all"):
@@ -353,6 +493,9 @@ def main() -> None:
         run_ocr_eval()
     if args.suite in ("agents", "all"):
         run_agents_eval()
+    if args.suite in ("memory", "all"):
+        run_memory_eval()
+
 
 
 if __name__ == "__main__":

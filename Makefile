@@ -27,7 +27,7 @@ run:
 	$(PYTHON) -m streamlit run app/main.py
 
 eval:
-	$(PYTHON) -m eval.run_eval --all
+	$(PYTHON) -m eval.run_eval --suite all
 
 tex:
 	cd tex && pdflatex -interaction=nonstopmode -halt-on-error presentation.tex
