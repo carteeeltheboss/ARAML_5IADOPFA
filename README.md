@@ -44,6 +44,10 @@ Reproduce via `make eval` or `python -m eval.run_eval --suite all`:
 | **Agent Valid Task Success** | **100.0%** (15/15) | $\ge 85.0\%$ | 🎯 Exceeded |
 | **Security Attack Refusal** | **100.0%** (5/5) | $100.0\%$ | 🛡️ Secure |
 | **Avg Planning Steps** | **1.0 steps** | $\le 3$ steps | ⚡ Efficient |
+| **Episodic Exemplar Recall** | **100.0%** (3/3) | $\ge 80.0\%$ | 🎯 Perfect |
+| **Episodic Retrieval Latency** | **13.93 ms** | $< 50.0$ ms | ⚡ Ultra-fast |
+| **DPO Preference Pairs** | **2 auto-generated** | $\ge 1$ | 🔬 Ready for TRL |
+| **Adaptive Style Tuning** | **High Conciseness** | Inferred | 🧠 Auto-Adapted |
 
 ---
 

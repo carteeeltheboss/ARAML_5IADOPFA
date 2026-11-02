@@ -1,0 +1,6 @@
+id,query,rating,has_correction,exemplar_retrieved,retrieval_latency_ms
+ep_1,How much VRAM should we allocate for Qwen2.5-7B INT4 on RTX 4070?,1,False,True,13.1
+ep_2,Explain the difference between LinUCB and Thompson Sampling for agent routing.,1,False,True,11.25
+ep_3,Quel est le sujet de notre projet 5IADO à l'EMSI ?,1,False,True,17.45
+ep_4,Draft a quick commit message for the sandbox tool.,-1,True,False,0.0
+ep_5,How do we run the evaluation suite offline?,-1,True,False,0.0

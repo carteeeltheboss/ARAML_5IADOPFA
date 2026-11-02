@@ -1,0 +1,52 @@
+[
+  {
+    "id": "ep_1",
+    "query": "How much VRAM should we allocate for Qwen2.5-7B INT4 on RTX 4070?",
+    "response": "On an 8 GB RTX 4070, Qwen2.5-7B INT4 occupies approximately 4.7 GB of VRAM, leaving ~3.3 GB free for vector embeddings and system buffers.",
+    "route": "direct",
+    "tools_used": [],
+    "rating": 1,
+    "comment": "Accurate and concise.",
+    "corrected_text": null
+  },
+  {
+    "id": "ep_2",
+    "query": "Explain the difference between LinUCB and Thompson Sampling for agent routing.",
+    "response": "LinUCB uses an upper confidence bound based on ridge regression to explore optimistic actions deterministically, while Thompson Sampling maintains posterior distributions over parameters and samples actions according to their probability of being optimal.",
+    "route": "direct",
+    "tools_used": [],
+    "rating": 1,
+    "comment": "Great theoretical distinction.",
+    "corrected_text": null
+  },
+  {
+    "id": "ep_3",
+    "query": "Quel est le sujet de notre projet 5IADO à l'EMSI ?",
+    "response": "Le projet 5IADO-G2 porte sur 'Personal Assistant MARL', un jumeau numérique autonome combinant RAG multimodal, orchestration multi-agents et alignement comportemental supervisé par Mme. Kaoutar Karboub.",
+    "route": "rag",
+    "tools_used": ["hybrid_retriever"],
+    "rating": 1,
+    "comment": "Exact.",
+    "corrected_text": null
+  },
+  {
+    "id": "ep_4",
+    "query": "Draft a quick commit message for the sandbox tool.",
+    "response": "Here is a possible commit message for you to use in git:\n\nfeat(sandbox): add secure python execution\n\nI hope this helps your workflow! Let me know if you need any further assistance with your commit messages.",
+    "route": "direct",
+    "tools_used": [],
+    "rating": -1,
+    "comment": "Too conversational. Cut the filler.",
+    "corrected_text": "feat(sandbox): add secure python execution with timeout and restricted syscalls"
+  },
+  {
+    "id": "ep_5",
+    "query": "How do we run the evaluation suite offline?",
+    "response": "Well, you could execute python eval/run_eval.py or use the make target make eval if your environment supports make.",
+    "route": "direct",
+    "tools_used": [],
+    "rating": -1,
+    "comment": "Make it direct command line.",
+    "corrected_text": "Run `make eval` or `python eval/run_eval.py`."
+  }
+]
