@@ -19,7 +19,7 @@
 | **M5** | Learned Multi-Agent Coordination (Bandit RL router) | ✅ done | 2026-11-02 | `feat(bandit): m5 contextual bandit router` | LinUCB 94.0% converged acc, Regret 134.16 vs 452.56, 34/34 tests passing |
 | **M6** | Preference Tuning with LoRA + DPO (`learning/dpo_train.py`) | ✅ done | 2026-11-02 | `feat(dpo): m6 lora preference tuning` | DPO loss 0.4422, win-rate 88.0% vs base, 38/38 tests passing |
 | **M7** | Hardening & Comprehensive Evaluation Report (`results/`) | ✅ done | 2026-11-02 | `feat(eval): m7 evaluation report & profiling` | 75.6ms pre-inference budget, docs/EVALUATION.md, 38/38 tests |
-| **M8** | Defense Package (Final slides, video/demo script, tag `v1.0-defense`) | ⬜ todo | 2026-11-02 | — | Compiled `tex/presentation.pdf` |
+| **M8** | Defense Package (Final slides, video/demo script, tag `v1.0-defense`) | ✅ done | 2026-11-02 | `release: v1.0-defense` | 23-slide Beamer deck, docs/DEMO.md, tag v1.0-defense |
 
 ---
 
