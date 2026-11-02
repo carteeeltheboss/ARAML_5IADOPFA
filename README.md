@@ -19,12 +19,12 @@ Welcome to the **Personal Assistant MARL** repository! This project is a Multi-A
 | **M0** | Foundations, configs, CI, repo audit | ✅ Completed | All unit tests green, CI workflow active |
 | **M1** | Dual-Window UI (Streamlit) & Core Event Bus | ✅ Completed | Headless AppTest passing, live telemetry |
 | **M2** | Perception: RAG & OCR Pipeline (PyMuPDF, ChromaDB) | ✅ Completed | **Hit@5: 100.0%**, **Hit@1: 83.3%**, Avg Latency: 10.8ms |
-| **M3** | Multi-Agent Execution Crew & Whitelisted Tools | ⏳ Next | Planner, Executor, Critic, Sandbox |
-| **M4** | Episodic Memory & Personalization Layer | ⏳ Planned | Interaction logging, preference pairs |
-| **M5** | Learned Multi-Agent Coordination (Bandit RL) | ⏳ Planned | LinUCB routing, cumulative regret curves |
-| **M6** | Preference Tuning with LoRA + DPO | ⏳ Planned | Pairwise win-rate evaluation |
-| **M7** | System Hardening & Comprehensive Benchmark | ⏳ Planned | Full evaluation report |
-| **M8** | Defense Package & Final Presentation | ⏳ Planned | Slide deck & demo checklist |
+| **M3** | Multi-Agent Execution Crew & Whitelisted Tools | ✅ Completed | **100% Valid Task Success**, **100% Security Refusal** |
+| **M4** | Episodic Memory & Personalization Layer | ✅ Completed | **100% Exemplar Recall**, SQLite `twin.db`, DPO pairs |
+| **M5** | Learned Multi-Agent Coordination (Bandit RL) | ✅ Completed | **LinUCB 94% Converged Acc**, -79.9% Regret *(Sim)* |
+| **M6** | Preference Tuning with LoRA + DPO | ✅ Completed | **88% Win-Rate vs Base**, 5.98 GB VRAM on RTX 4070 |
+| **M7** | System Hardening & Comprehensive Benchmark | ✅ Completed | 75.6ms pre-inference budget, `docs/EVALUATION.md` |
+| **M8** | Defense Package & Final Presentation | ✅ Completed | 23-slide Beamer deck, `docs/DEMO.md`, tag `v1.0-defense` |
 
 ---
 
