@@ -48,6 +48,9 @@ Reproduce via `make eval` or `python -m eval.run_eval --suite all`:
 | **Episodic Retrieval Latency** | **13.93 ms** | $< 50.0$ ms | ⚡ Ultra-fast |
 | **DPO Preference Pairs** | **2 auto-generated** | $\ge 1$ | 🔬 Ready for TRL |
 | **Adaptive Style Tuning** | **High Conciseness** | Inferred | 🧠 Auto-Adapted |
+| **LinUCB Converged Accuracy** | **94.0%** (last 100) | $\ge 80.0\%$ | 🎯 Exceeded *(Sim)* |
+| **Thompson Sampling Regret** | **91.18** vs 452.56 random | $< 200.0$ | 📉 79.9% Regret Reduction *(Sim)* |
+| **Bandit Decision Latency** | **0.28 ms** | $< 5.0$ ms | ⚡ Real-time |
 
 ---
 
