@@ -50,13 +50,20 @@ class OllamaClient:
 
     def __init__(
         self,
-        base_url: str = "http://localhost:11434",
-        model: str = "qwen2.5:7b-instruct",
+        base_url: str | None = None,
+        model: str | None = None,
         timeout: int = 60,
         max_retries: int = 3,
     ) -> None:
-        self.base_url = base_url.rstrip("/")
-        self.model = model
+        import os
+        resolved_url = (
+            base_url
+            or os.environ.get("OLLAMA_HOST")
+            or os.environ.get("OLLAMA_BASE_URL")
+            or "http://localhost:11434"
+        )
+        self.base_url = resolved_url.rstrip("/")
+        self.model = model or os.environ.get("OLLAMA_MODEL") or "qwen2.5:7b-instruct"
         self.timeout = timeout
         self.max_retries = max_retries
 
