@@ -1,0 +1,28 @@
+# Personal Assistant MARL Application Settings
+
+app:
+  title: "Personal Assistant MARL"
+  subtitle: "Local-First Autonomous AI Twin & Multi-Agent Assistant"
+  version: "1.0.0"
+  host: "0.0.0.0"
+  port: 8501
+
+memory:
+  chroma_db_dir: "data/chroma"
+  knowledge_collection: "knowledge"
+  episodes_collection: "episodes"
+  sqlite_db_path: "data/twin.db"
+  chunk_size: 512
+  chunk_overlap: 64
+
+router:
+  policy: "linucb" # "linucb", "thompson", or "rule_based"
+  alpha: 0.5       # Exploration parameter for LinUCB
+  feature_dim: 8
+  actions: ["direct", "rag", "action_plan"]
+  save_path: "data/bandit_policy.json"
+
+ui:
+  show_brain_pane: true
+  enable_feedback: true
+  streaming: true

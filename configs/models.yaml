@@ -1,0 +1,30 @@
+# Configuration for Local Models
+# Hardware target: NVIDIA GeForce RTX 4070 (8 GB VRAM) / Debian 13 or Windows Host
+
+llm:
+  provider: "ollama"
+  base_url: "http://localhost:11434"
+  # Primary model: Qwen2.5-Coder 7B (or Qwen2.5-7B-Instruct)
+  # Fits comfortably in 8 GB VRAM (~4.7 GB footprint)
+  default_model: "qwen2.5:7b-instruct"
+  fallback_model: "qwen2.5:7b-instruct"
+  temperature: 0.2
+  top_p: 0.9
+  max_tokens: 2048
+  timeout_seconds: 60
+  max_retries: 3
+
+embeddings:
+  provider: "sentence-transformers" # "sentence-transformers" or "ollama"
+  model_name: "all-MiniLM-L6-v2"    # ~80 MB CPU/GPU model or "bge-m3" in Ollama
+  dimension: 384
+  batch_size: 32
+  device: "cpu"                     # Keep on CPU to preserve 100% VRAM for LLM
+
+ocr:
+  engine: "tesseract"
+  languages: "eng+fra"
+  tesseract_cmd: "tesseract"        # Resolved via PATH or config override
+  deskew: true
+  denoise: true
+  vlm_fallback_model: "qwen2.5-vl"   # Optional VLM fallback for handwritten notes

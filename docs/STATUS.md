@@ -1,0 +1,45 @@
+# Living Status & Progress Tracker
+
+**Project:** Personal Assistant MARL  
+**Authors:** Karim HANFAOUI (@carteeeltheboss) & Imane Kafif  
+**Supervisor:** Mme. Kaoutar Karboub (EMSI, 5IADO-G2)  
+**Last Updated:** 2026-11-02  
+
+---
+
+## Milestone Dashboard
+
+| Milestone | Description | Status | Last Updated | Commit / Tag | Key Metrics / Notes |
+|---|---|:---:|---|---|---|
+| **M0** | Foundations, configs, CI, repo audit | ✅ done | 2026-11-02 | `chore(init): m0 foundations` | Dev branch initialized, environment detected, configs & CI verified |
+| **M1** | Skeleton: LLM wrapper (`core/llm.py`) + Dual-Window UI (`app/`) | ⬜ todo | 2026-11-02 | — | MockLLM, streaming event bus, two-pane layout |
+| **M2** | Perception: RAG + OCR (PyMuPDF, docx, Tesseract, ChromaDB) | ⬜ todo | 2026-11-02 | — | Evaluated on FR+EN sets, citations, anti-injection |
+| **M3** | Agents + Whitelisted Tools (Researcher, Planner, Executor, Critic) | ⬜ todo | 2026-11-02 | — | Sandbox python, file tools, security tests |
+| **M4** | Memory & Personalization Layer (`episodes`, SQLite `twin.db`) | ⬜ todo | 2026-11-02 | — | Feedback capture, preference pair generation |
+| **M5** | Learned Multi-Agent Coordination (Bandit RL router) | ⬜ todo | 2026-11-02 | — | LinUCB / Thompson sampling, regret curves |
+| **M6** | Preference Tuning with LoRA + DPO (`learning/dpo_train.py`) | ⬜ todo | 2026-11-02 | — | Pairwise win-rate eval, adapter loading |
+| **M7** | Hardening & Comprehensive Evaluation Report (`results/`) | ⬜ todo | 2026-11-02 | — | Profiling, latency, robustness, clean venv check |
+| **M8** | Defense Package (Final slides, video/demo script, tag `v1.0-defense`) | ⬜ todo | 2026-11-02 | — | Compiled `tex/presentation.pdf` |
+
+---
+
+## Initial Codebase Audit (Step 0)
+
+1. **Existing Assets:**
+   - `ARAML_tex/presentation.tex` + `logo.png`: Verified to compile cleanly with TeXLive 2026 `pdflatex` into a 17-slide Beamer presentation.
+   - `README.md`: Initial project framing, requires ongoing updates with honest progress.
+   - Git remote: `origin git@github.com:carteeeltheboss/ARAML_5IADOPFA.git` verified active and writable over SSH.
+2. **Missing / Needs Building:**
+   - Standalone `core/` package (LLM wrapper, event bus, router, agent definitions).
+   - `memory/` package (PyMuPDF parser, chunking with metadata, Chroma store with hybrid retrieval).
+   - `learning/` package (Contextual bandit router, simulation environment, DPO training script).
+   - `app/` dual-window Streamlit frontend (Chat pane + Brain/Trace pane).
+   - `eval/` automated evaluation suite with verifiable CSV/JSON exports into `results/`.
+   - `configs/` (`models.yaml`, `tools.yaml`, `app.yaml`).
+   - `Makefile` and GitHub Actions CI workflow.
+
+---
+
+## Questions / Notes for Karim
+- **Contribution Split:** Initial neutral assignment across modules; can be refined in `docs/STATUS.md` prior to defense.
+- **Model Default:** `qwen2.5:7b-instruct` selected as default locally (already cached in Ollama on the host machine).

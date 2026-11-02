@@ -1,9 +1,10 @@
 #  Personal Assistant MARL: Your Autonomous AI Twin
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.11-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c.svg)](https://pytorch.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Model%20Hub-yellow?logo=huggingface)](https://huggingface.co/carteeeltheboss)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)](https://docs.docker.com/compose/)
 
 Welcome to the **Personal Assistant MARL** repository! This project is a Multi-Agent Reinforcement Learning (MARL) based digital twin. Instead of just answering questions, this AI learns your "vibe," mimics your behavior, reads your handwritten notes, and takes autonomous actions on your behalf—all running entirely locally for maximum privacy.
 
@@ -11,63 +12,269 @@ Welcome to the **Personal Assistant MARL** repository! This project is a Multi-A
 
 ---
 
+## 📋 Project Status
+
+| Phase | Status |
+|---|---|
+| **Environment Setup** | ✅ Completed |
+| **Watchdog RAG & OCR Pipeline** | ✅ Completed |
+| Interface & UI (Streamlit) | ⏳ Next |
+| Multi-Agent System (AutoGen) | ⏳ Planned |
+| RL / Preference Tuning (DPO) | ⏳ Planned |
+
+---
+
 ##  Core Features
 
 *   **The "Vibe Check" Memory (Behavioral RL):** Using Direct Preference Optimization (DPO), the AI learns your communication style and preferences over time. It adapts to be as concise, detailed, or casual as you are.
-*   **Auto-Pilot for Your Chores (Multi-Agent System):** Powered by a crew of specialized AI agents, the system breaks down complex tasks, plans steps, and executes code or API calls automatically to achieve your goals.
-*   **The "Brain Dump" Zone (RAG & OCR):** Drop any file—Word documents, PDFs, or even photos of messy handwritten notes. The system uses local OCR and Vector Databases to read, understand, and recall this information instantly.
+*   **Auto-Pilot for Your Chores (Multi-Agent System):** Powered by a crew of specialized AI agents via [AutoGen](https://github.com/microsoft/autogen) (MIT-licensed), the system breaks down complex tasks, plans steps, and executes code or API calls automatically.
+*   **The "Brain Dump" Zone (RAG & OCR):** Drop any file—PDFs, text files, or photos of handwritten notes—into `./data/authorized_docs`. The Watchdog pipeline automatically extracts text (Tesseract OCR for images), chunks it, and stores vectors in ChromaDB for instant recall.
 *   **Dual-Window Interface:** A clean, two-screen UI. One side shows the "brain" at work (agent logs, thinking steps, document processing), while the other side offers a seamless, distraction-free chat experience.
+
+---
+
+##  Architecture Overview
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                     Docker Compose Stack                            │
+│                                                                     │
+│  ┌──────────────┐  ┌──────────────┐  ┌────────────────────────────┐ │
+│  │   ChromaDB   │  │    Ollama    │  │        marl-app            │ │
+│  │  :8000       │  │   :11434    │  │  Streamlit :8501           │ │
+│  │  (Vectors)   │  │  RTX 4070   │  │  Tesseract OCR (eng/fra/ara)│ │
+│  └──────┬───────┘  │  Qwen2.5    │  │  LangChain + AutoGen      │ │
+│         │          │  Coder 7B   │  │  Watchdog (authorized_docs) │ │
+│         │          │  INT4       │  │                            │ │
+│         └──────────┴──────┬──────┘  └────────────────────────────┘ │
+│                           │                                         │
+└───────────────────────────┴─────────────────────────────────────────┘
+```
+
+### Tiered Memory System
+
+| Tier | Purpose | Backend |
+|---|---|---|
+| **Immutable Memory** | Static knowledge graph / system prompt (identity, hardware, academic status) | System prompt + JSON config |
+| **Episodic Memory** | Long-term interaction history; LoRA/DPO-tuned periodically | ChromaDB + HuggingFace TRL |
+| **Volatile Memory** | Short-term scratchpad for active tasks; cleared on completion | In-memory dict |
+
+### Watchdog RAG & OCR Pipeline
+
+```
+ ./data/authorized_docs/
+         │
+    ┌────┴────┐
+    │ Watchdog │ (filesystem events)
+    └────┬────┘
+         │
+    ┌────┴────────────────┐
+    │ Is it an image?     │
+    │ (.png/.jpg/.bmp...) │
+    └────┬──────────┬─────┘
+        YES         NO
+         │          │
+    ┌────┴────┐  ┌──┴──────────┐
+    │Tesseract│  │ pypdf /     │
+    │  OCR    │  │ text loader │
+    └────┬────┘  └──┬──────────┘
+         │          │
+    ┌────┴──────────┴────┐
+    │ RecursiveCharText   │
+    │ Splitter (512/64)   │
+    └────────┬────────────┘
+             │
+    ┌────────┴────────┐
+    │ all-MiniLM-L6-v2│ (CPU embeddings, ~80 MB)
+    └────────┬────────┘
+             │
+    ┌────────┴────────┐
+    │    ChromaDB     │ (idempotent upsert)
+    └─────────────────┘
+```
+
+---
 
 ##  Technology Stack
 
-*   **Frontend / UI:** [Streamlit](https://streamlit.io/) (for the dual-window layout)
-*   **Agent Orchestration:** [CrewAI](https://www.crewai.com/) / [LangChain](https://python.langchain.com/)
-*   **Memory & Vector Store:** [ChromaDB](https://www.trychroma.com/)
-*   **Vision & OCR:** Tesseract / Qwen-VL (for reading images)
-*   **LLM Engine:** Local Quantized Models (Qwen2.5 / DeepSeek-R1)
-*   **Reinforcement Learning:** Hugging Face `TRL` (LoRA/DPO for behavior tuning)
+| Layer | Technology |
+|---|---|
+| **Frontend / UI** | [Streamlit](https://streamlit.io/) (dual-window layout) |
+| **Agent Orchestration** | [AutoGen](https://github.com/microsoft/autogen) (MIT) / [LangChain](https://python.langchain.com/) |
+| **Memory & Vector Store** | [ChromaDB](https://www.trychroma.com/) (Docker service, persistent) |
+| **Vision & OCR** | [Tesseract](https://github.com/tesseract-ocr/tesseract) + [pytesseract](https://pypi.org/project/pytesseract/) (eng/fra/ara) |
+| **LLM Engine** | [Ollama](https://ollama.com/) — Qwen2.5-Coder 7B INT4 (GPU-accelerated) |
+| **Embeddings** | [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) (~80 MB, CPU) |
+| **Reinforcement Learning** | Hugging Face `TRL` (LoRA/DPO — Phase 4) |
+| **File Monitoring** | [Watchdog](https://pypi.org/project/watchdog/) (background folder watcher) |
+| **Containerization** | Docker + Docker Compose (managed via Portainer) |
+
+---
 
 ##  Installation & Setup
 
-Ensure you have Python 3.10+ installed and a machine with a dedicated GPU (minimum 8GB VRAM recommended for local inference).
+### Prerequisites
 
-**1. Clone the repository:**
+| Requirement | Version |
+|---|---|
+| Docker Engine + Docker Compose | 24+ / v2+ |
+| NVIDIA Container Toolkit | Latest (for GPU passthrough) |
+| Debian Server | 13 (Trixie) |
+| GPU | RTX 4070 (8 GB VRAM) |
+
+### 1. Clone the repository
+
 ```bash
-git clone https://github.com/your-repo/marl-assistant.git
-cd marl-assistant
+git clone https://github.com/carteeeltheboss/ARAML_5IADOPFA.git
+cd ARAML_5IADOPFA
 ```
 
-**2. Create a virtual environment:**
+### 2. Configure environment variables
+
+```bash
+cp .env.example .env
+# Edit .env to adjust model names, ports, or chunking parameters
+```
+
+### 3. Launch the Docker stack
+
+```bash
+docker compose up -d --build
+```
+
+This starts three services:
+
+| Service | Port | Purpose |
+|---|---|---|
+| `marl-chromadb` | `8000` | Persistent vector store |
+| `marl-ollama` | `11434` | GPU-accelerated LLM inference (Qwen2.5-Coder 7B INT4) |
+| `marl-app` | `8501` | Streamlit app + Tesseract OCR + Watchdog pipeline |
+
+### 4. Pull the LLM model (first-time only)
+
+```bash
+docker exec -it marl-ollama ollama pull qwen2.5-coder:7b
+```
+
+### 5. Verify the stack
+
+```bash
+# ChromaDB heartbeat
+curl http://localhost:8000/api/v1/heartbeat
+
+# Ollama health
+curl http://localhost:11434/
+
+# Streamlit UI
+# Open http://localhost:8501 in your browser
+```
+
+---
+
+### Using the Watchdog RAG Pipeline
+
+Drop files into `./data/authorized_docs/` and they are automatically ingested:
+
+```bash
+# Copy a PDF into the watched folder
+cp my_notes.pdf ./data/authorized_docs/
+
+# Copy a photo of handwritten notes
+cp lecture_photo.jpg ./data/authorized_docs/
+
+# Run the pipeline manually (one-shot scan)
+python -m src.rag.watchdog_pipeline --once
+
+# Run the pipeline in continuous watch mode
+python -m src.rag.watchdog_pipeline
+
+# Use polling mode (required for Docker bind-mounts)
+python -m src.rag.watchdog_pipeline --poll
+```
+
+**Supported file types:**
+
+| Type | Extensions | Processing |
+|---|---|---|
+| PDF | `.pdf` | pypdf text extraction → chunk → embed |
+| Plain text | `.txt`, `.md` | Direct read → chunk → embed |
+| Images | `.png`, `.jpg`, `.jpeg`, `.bmp`, `.tiff` | Tesseract OCR (eng+fra+ara) → chunk → embed |
+
+---
+
+### Local Development (without Docker)
+
 ```bash
 python -m venv venv
-source venv/bin/activate  # On Windows use `venv\Scripts\activate`
-```
-
-**3. Install dependencies:**
-```bash
+source venv/bin/activate         # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-**4. Set up OCR (Tesseract):**
-*   **Ubuntu/Debian:** `sudo apt-get install tesseract-ocr`
+You must also install Tesseract system-wide:
+*   **Ubuntu/Debian:** `sudo apt-get install tesseract-ocr tesseract-ocr-fra tesseract-ocr-ara`
 *   **Windows:** Download from [UB-Mannheim/tesseract](https://github.com/UB-Mannheim/tesseract/wiki) and add to system PATH.
 
-##  Running the Application
+---
 
-To launch the dual-window interface, simply run the Streamlit app:
+##  Environment Variables
 
-```bash
-streamlit run app.py
+| Variable | Default | Description |
+|---|---|---|
+| `CHROMADB_HOST` | `chromadb` | Hostname of the ChromaDB server |
+| `CHROMADB_PORT` | `8000` | ChromaDB API port |
+| `CHROMA_COLLECTION` | `marl_docs` | Name of the ChromaDB collection |
+| `OLLAMA_HOST` | `http://ollama:11434` | Ollama server URL |
+| `OLLAMA_MODEL` | `qwen2.5-coder:7b` | Default model to load |
+| `TESSERACT_CMD` | `/usr/bin/tesseract` | Path to the Tesseract binary |
+| `TESSERACT_LANG` | `eng+fra+ara` | Tesseract language packs |
+| `EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | Sentence-transformer for embeddings |
+| `CHUNK_SIZE` | `512` | Characters per chunk |
+| `CHUNK_OVERLAP` | `64` | Overlap between consecutive chunks |
+| `WATCHDOG_INBOX` | `/app/data/authorized_docs` | Folder monitored for new documents |
+| `WATCHDOG_POLL_INTERVAL` | `2.0` | Polling interval in seconds |
+
+---
+
+##  Project Structure
+
 ```
+ARAML_5IADOPFA/
+├── ARAML_tex/
+│   ├── logo.png
+│   └── presentation.tex            # LaTeX Beamer presentation
+├── data/
+│   └── authorized_docs/            # ← DROP FILES HERE for RAG ingestion
+│       └── .gitkeep
+├── src/
+│   ├── __init__.py
+│   ├── config.py                    # Central configuration (env vars)
+│   └── rag/
+│       ├── __init__.py
+│       ├── ocr_processor.py         # Tesseract OCR wrapper
+│       ├── document_processor.py    # PDF/text/image → chunked Documents
+│       ├── vectorstore.py           # ChromaDB client (embed + upsert + search)
+│       └── watchdog_pipeline.py     # File watcher (continuous or one-shot)
+├── .env.example                     # Environment variable template
+├── .gitignore
+├── docker-compose.yml               # Full stack: ChromaDB + Ollama + App
+├── Dockerfile                       # Application container (Python + Tesseract)
+├── requirements.txt                 # Python dependencies
+├── README.md
+└── LICENSE
+```
+
+---
 
 ##  Model Weights
 
-The custom LoRA adapters and fine-tuned model weights for this project will be hosted on Hugging Face. 
+The custom LoRA adapters and fine-tuned model weights for this project will be hosted on Hugging Face.
 Check out the repository here: [carteeeltheboss on Hugging Face](https://huggingface.co/carteeeltheboss)
+
+---
 
 ##  Authors
 
 *   **Karim HANFAOUI** - [carteeeltheboss](https://github.com/carteeeltheboss)
-*   **Imane Kafif** 
+*   **Imane Kafif**
 
 *Project supervised by Mme. Kaoutar Karboub (EMSI, Academic Year 2026-2027).*

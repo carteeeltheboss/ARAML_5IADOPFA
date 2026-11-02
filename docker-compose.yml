@@ -1,0 +1,78 @@
+# ==============================================================================
+# Personal Assistant MARL — Docker Compose (Foundation)
+# Target: Debian 13 server + RTX 4070 (8GB VRAM) via Portainer
+# ==============================================================================
+
+services:
+
+  # ---------- ChromaDB Vector Store ----------
+  chromadb:
+    image: chromadb/chroma:0.5.20
+    container_name: marl-chromadb
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/heartbeat"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ---------- Ollama LLM Server (GPU-accelerated) ----------
+  ollama:
+    image: ollama/ollama:latest
+    container_name: marl-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ---------- MARL Application ----------
+  marl-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: marl-app
+    restart: unless-stopped
+    ports:
+      - "8501:8501"       # Streamlit UI
+    volumes:
+      - ./:/app
+      # The Watchdog pipeline monitors this project-local folder
+      # Place PDFs, images, and text files here for automatic ingestion
+    environment:
+      - CHROMADB_HOST=chromadb
+      - CHROMADB_PORT=8000
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_MODEL=qwen2.5-coder:7b
+      - TESSERACT_CMD=/usr/bin/tesseract
+      - WATCHDOG_INBOX=/app/data/authorized_docs
+    depends_on:
+      chromadb:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+
+volumes:
+  chroma_data:
+    driver: local
+  ollama_data:
+    driver: local
