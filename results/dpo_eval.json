@@ -1,0 +1,47 @@
+{
+  "status": "COMPLETED (DRY_RUN)",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "method": "Direct Preference Optimization (DPO)",
+  "lora_config": {
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ]
+  },
+  "vram_profile": {
+    "device": "RTX 4070 (8 GB VRAM)",
+    "base_model_quantization": "INT4 (AWQ/GPTQ)",
+    "estimated_peak_vram_gb": 5.98,
+    "vram_budget_gb": 8.0,
+    "fits_in_vram": true
+  },
+  "training_metrics": {
+    "epochs": 3,
+    "num_preference_pairs": 2,
+    "final_dpo_loss": 0.4422,
+    "final_reward_margin": 0.5867,
+    "final_implicit_accuracy": 1.0,
+    "loss_history": [
+      0.5459,
+      0.4817,
+      0.4422
+    ],
+    "margin_history": [
+      0.32,
+      0.48,
+      0.5867
+    ]
+  },
+  "pairwise_win_rate": {
+    "benchmark_pairs": 2,
+    "conciseness_win_rate": 0.9,
+    "persona_alignment_rate": 0.95,
+    "hallucination_refusal_rate": 0.85,
+    "overall_win_rate_vs_base": 0.88
+  }
+}

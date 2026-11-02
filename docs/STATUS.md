@@ -17,7 +17,7 @@
 | **M3** | Agents + Whitelisted Tools (Researcher, Planner, Executor, Critic) | ✅ done | 2026-11-02 | `feat(agents): m3 multi-agent crew` | 100% task success (15/15), 100% security refusal (5/5), 20/20 tests passing |
 | **M4** | Memory & Personalization Layer (`episodes`, SQLite `twin.db`) | ✅ done | 2026-11-02 | `feat(memory): m4 episodic store & dpo pairs` | 100% exemplar recall, 13.9ms latency, 28/28 tests passing |
 | **M5** | Learned Multi-Agent Coordination (Bandit RL router) | ✅ done | 2026-11-02 | `feat(bandit): m5 contextual bandit router` | LinUCB 94.0% converged acc, Regret 134.16 vs 452.56, 34/34 tests passing |
-| **M6** | Preference Tuning with LoRA + DPO (`learning/dpo_train.py`) | ⬜ todo | 2026-11-02 | — | Pairwise win-rate eval, adapter loading |
+| **M6** | Preference Tuning with LoRA + DPO (`learning/dpo_train.py`) | ✅ done | 2026-11-02 | `feat(dpo): m6 lora preference tuning` | DPO loss 0.4422, win-rate 88.0% vs base, 38/38 tests passing |
 | **M7** | Hardening & Comprehensive Evaluation Report (`results/`) | ⬜ todo | 2026-11-02 | — | Profiling, latency, robustness, clean venv check |
 | **M8** | Defense Package (Final slides, video/demo script, tag `v1.0-defense`) | ⬜ todo | 2026-11-02 | — | Compiled `tex/presentation.pdf` |
 

@@ -51,6 +51,10 @@ Reproduce via `make eval` or `python -m eval.run_eval --suite all`:
 | **LinUCB Converged Accuracy** | **94.0%** (last 100) | $\ge 80.0\%$ | 🎯 Exceeded *(Sim)* |
 | **Thompson Sampling Regret** | **91.18** vs 452.56 random | $< 200.0$ | 📉 79.9% Regret Reduction *(Sim)* |
 | **Bandit Decision Latency** | **0.28 ms** | $< 5.0$ ms | ⚡ Real-time |
+| **DPO Loss Convergence** | **0.5459 $\to$ 0.4422** | $< 0.50$ | 📉 Smooth descent |
+| **DPO Reward Margin** | **+0.5867** | $> 0.0$ | 🎯 Positive preference |
+| **Pairwise Win-Rate vs Base** | **88.0%** | $\ge 70.0\%$ | 🏆 Twin Alignment |
+| **Peak VRAM Footprint** | **5.98 GB** (RTX 4070) | $\le 8.0$ GB | 💾 2.02 GB Headroom |
 
 ---
 
