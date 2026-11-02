@@ -28,6 +28,7 @@
 \usepackage[framemethod=TikZ]{mdframed}
 \usepackage{caption}
 \usepackage{array}
+\usepackage{colortbl}
 \usepackage{pgfgantt}
 \usepackage{pgf-umlsd}
 \usepackage{listings}
@@ -278,10 +279,11 @@
   \begin{tabular}{|c|p{6.1cm}|c|p{4.2cm}|}
     \hline
     \textbf{ID} & \textbf{Task} & \textbf{Duration} & \textbf{Predecessor / relation} \\ \hline
-    A & Setup Dual-Window Interface (Streamlit) & 5 d & --- \\ \hline
-    B & Implement RAG (PDFs) and OCR (Photos) & 10 d & A (FS) \\ \hline
+    \rowcolor{green!12} E\textsubscript{0} & Environment Setup (Docker, ChromaDB, Tesseract) & 2 d & --- \checkmark \\ \hline
+    A & Setup Dual-Window Interface (Streamlit) & 5 d & E\textsubscript{0} (FS) \\ \hline
+    \rowcolor{green!12} B & Implement RAG (PDFs) and OCR (Photos) & 10 d & A (FS) \checkmark \\ \hline
     C & Develop Agentic Core \& Memory Systems & 14 d & B (FS) \\ \hline
-    D & Integrate Multi-Agent Delegation (CrewAI) & 12 d & C (FS) \\ \hline
+    D & Integrate Multi-Agent Delegation (AutoGen) & 12 d & C (FS) \\ \hline
     E & Reinforcement Learning (Preference Tuning) & 15 d & D (FS) \\ \hline
   \end{tabular}
   \end{adjustbox}
@@ -302,13 +304,14 @@
     \gantttitle{Project Timeline (Weeks)}{20}\\
     \gantttitle{M1}{5}\gantttitle{M2}{5}\gantttitle{M3}{5}\gantttitle{M4}{5}\\
     \ganttgroup{Foundation}{1}{6}\\
+    \ganttbar[name=env,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ Env Setup}{1}{1}\\
     \ganttbar[name=a]{A Interface}{1}{2}\\
-    \ganttbar[name=b]{B RAG \& OCR}{3}{6}\\
+    \ganttbar[name=b,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ B RAG \& OCR}{3}{6}\\
     \ganttgroup{Intelligence}{7}{20}\\
     \ganttbar[name=c]{C Core Memory}{7}{11}\\
     \ganttbar[name=d]{D Agent System}{12}{15}\\
     \ganttbar[name=e]{E RL Tuning}{16}{20}\\
-    \ganttlink{a}{b}\ganttlink{b}{c}\ganttlink{c}{d}\ganttlink{d}{e}
+    \ganttlink{env}{a}\ganttlink{a}{b}\ganttlink{b}{c}\ganttlink{c}{d}\ganttlink{d}{e}
   \end{ganttchart}
   \end{adjustbox}
 \end{frame}
@@ -321,14 +324,20 @@
   \begin{tikzpicture}[node distance=1.05cm and 0.85cm]
     \node[component,fill=blue!12] (client) {User Prompt\\\& Documents};
     \node[component,fill=violet!12,right=of client] (interface) {Dual-Window\\Streamlit UI};
-    \node[component,fill=orange!13,right=of interface] (logic) {Agent Core\\(CrewAI)};
+    \node[component,fill=orange!13,right=of interface] (logic) {Agent Core\\(AutoGen)};
     \node[datastore,fill=teal!14,right=of logic] (data) {ChromaDB\\Vector Store};
-    \node[component,fill=green!14,below=of logic] (external) {Local LLM\\(Qwen/DeepSeek)};
+    \node[component,fill=green!14,below=of logic] (external) {Ollama LLM\\(Qwen2.5-Coder)};
+    \node[component,fill=yellow!18,below=of interface] (ocr) {Tesseract\\OCR Engine};
+    \node[component,fill=red!10,below=of data] (watchdog) {Watchdog\\RAG Pipeline};
     \draw[flow] (client)--(interface);
     \draw[flow] (interface)--(logic);
     \draw[flow] (logic)--(data);
     \draw[flow] (logic)--(external);
-    \node[boundary,fit=(interface)(logic)(data)(external),label={[font=\tiny\bfseries]above:Autonomous System Boundary}] {};
+    \draw[flow] (interface)--(ocr);
+    \draw[flow] (ocr)--(logic);
+    \draw[flow] (watchdog)--(ocr);
+    \draw[flow] (watchdog)--(data);
+    \node[boundary,fit=(interface)(logic)(data)(external)(ocr)(watchdog),label={[font=\tiny\bfseries]above:Docker Compose Stack}] {};
   \end{tikzpicture}
   }{System architecture supporting memory, perception, and agentic reasoning.}
 \end{frame}
@@ -358,7 +367,7 @@
   \begin{adjustbox}{max width=0.9\linewidth}
   \begin{tikzpicture}[node distance=.65cm]
     \node[component,fill=blue!12] (t1) {Streamlit\\\tiny dual-interface};
-    \node[component,fill=violet!12,right=of t1] (t2) {CrewAI/LangChain\\\tiny orchestration};
+    \node[component,fill=violet!12,right=of t1] (t2) {AutoGen/LangChain\\\tiny orchestration};
     \node[component,fill=orange!12,right=of t2] (t3) {ChromaDB \& Tesseract\\\tiny memory / OCR};
     \node[component,fill=green!12,right=of t3] (t4) {TRL \& LoRA\\\tiny preference tuning};
     \draw[flow] (t1)--(t2);
@@ -401,12 +410,15 @@
   \slidepurpose{Separate delivered scope from realistic future work}{Closure}
   \centering
   \begin{tikzpicture}[x=1cm,y=1cm]
-    \node[font=\bfseries\scriptsize,green!40!black] at (3.8,2.4) {Core Scope};
+    \node[font=\bfseries\scriptsize,green!40!black] at (4.2,2.4) {Delivered};
+    \foreach \x/\label in {1.7/{Env Setup (Docker)},5.0/{RAG \& OCR Pipeline}}
+      \node[component,fill=green!25,draw=green!55!black] at (\x,1.7) {\label};
+    \node[font=\bfseries\scriptsize,blue!60!black] at (4.2,.9) {Core Scope (In Progress)};
     \foreach \x/\label in {0.7/{UI Setup},2.8/{Local RAG},4.9/{Agent Roles},7.0/{RL Memory}}
-      \node[component,fill=green!12] at (\x,1.7) {\label};
-    \node[font=\bfseries\scriptsize,gray] at (3.8,.45) {Future Extensions};
+      \node[component,fill=blue!12] at (\x,0.2) {\label};
+    \node[font=\bfseries\scriptsize,gray] at (4.2,-0.7) {Future Extensions};
     \foreach \x/\label in {1.7/{Cloud Scaling},4.0/{External APIs},6.3/{Voice Modules}}
-      \node[component,dashed,fill=gray!8] at (\x,-.25) {\label};
+      \node[component,dashed,fill=gray!8] at (\x,-1.4) {\label};
   \end{tikzpicture}
 \end{frame}
 

@@ -1,0 +1,68 @@
+# ==============================================================================
+# Personal Assistant MARL — .gitignore
+# ==============================================================================
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables (secrets)
+.env
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local databases & persistent stores (NEVER commit user data)
+data/chroma/
+data/workspace/*
+!data/workspace/.gitkeep
+data/authorized_docs/*
+!data/authorized_docs/.gitkeep
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/bandit_policy.json
+data/prefs.jsonl
+
+# Docker volumes (local)
+chroma_data/
+ollama_data/
+
+# Model checkpoints & LoRA weights (store outside git)
+models/
+checkpoints/
+adapters/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.lof
+*.synctex.gz
+*.fls
+*.fdb_latexmk

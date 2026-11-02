@@ -1,0 +1,442 @@
+% ============================================================================
+% EMSI AGENTIC PRESENTATION TEMPLATE
+% ============================================================================
+
+\documentclass[aspectratio=169]{beamer}
+
+% ----------------------------------------------------------------------------
+% 1. COMPATIBLE ENGINE AND PACKAGES
+% ----------------------------------------------------------------------------
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \defaultfontfeatures{Ligatures=TeX}
+  \setsansfont{Latin Modern Sans}
+\fi
+
+\usepackage{textpos}
+\usepackage{graphicx}
+\graphicspath{{./}{assets/}{assets/logos/}{assets/images/}{assets/user/}}
+\usepackage{wrapfig}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,matrix,positioning,shapes.geometric,shapes.symbols}
+\usepackage{amsmath,amssymb}
+\usepackage[framemethod=TikZ]{mdframed}
+\usepackage{caption}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{pgfgantt}
+\usepackage{pgf-umlsd}
+\usepackage{listings}
+\usepackage{adjustbox}
+\usepackage{xparse}
+\hfuzz=3pt
+
+\usetheme{Boadilla}
+\usecolortheme{default}
+\setbeamercolor{structure}{fg=blue!65!black}
+\setbeamercolor{alerted text}{fg=red!75!black}
+\setbeamercolor{block title}{bg=blue!12,fg=black}
+\setbeamercolor{block body}{bg=blue!3,fg=black}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{navigation symbols}{}
+
+% ----------------------------------------------------------------------------
+% 2. PERMANENT VISUAL SYSTEM
+% ----------------------------------------------------------------------------
+\tikzset{
+  actor/.style={draw, ellipse, minimum height=1.5em, minimum width=3em, align=center},
+  usecase/.style={draw, ellipse, minimum height=2.5em, minimum width=3.2cm, align=center},
+  stage/.style={draw, thick, rounded corners=4pt, minimum width=2.5cm,
+                minimum height=1.25cm, inner sep=5pt, align=center, font=\small\bfseries},
+  component/.style={draw, rounded corners=3pt, minimum width=2.15cm,
+                    minimum height=0.9cm, align=center, font=\scriptsize},
+  datastore/.style={draw, cylinder, shape border rotate=90, aspect=0.28,
+                    minimum width=1.9cm, minimum height=1.05cm, align=center, font=\scriptsize},
+  boundary/.style={draw, dashed, rounded corners=5pt, inner sep=9pt},
+  flow/.style={-{Latex[length=2.5mm]}, thick, draw=gray!75!black},
+  criticalflow/.style={-{Latex[length=2.8mm]}, very thick, draw=red!75!black},
+  note/.style={font=\tiny, text=gray!80!black, align=center},
+  decision/.style={draw, diamond, aspect=2.2, align=center, font=\scriptsize},
+  result/.style={draw, rounded corners=5pt, fill=green!12, minimum width=2.3cm,
+                 minimum height=1cm, align=center, font=\scriptsize\bfseries}
+}
+
+\newcommand{\pertnode}[6]{%
+  \node[draw, thick, minimum width=2cm, minimum height=1.15cm,
+        fill=white, inner sep=0pt, outer sep=2pt, #2] (#1) at #3 {};%
+  \node[font=\scriptsize\bfseries, anchor=center]
+        at ([yshift=0.18cm]#1.center) {#4};%
+  \draw[thick] ([yshift=-0.08cm]#1.west) -- ([yshift=-0.08cm]#1.east);%
+  \draw[thick] ([yshift=-0.08cm]#1.center) -- (#1.south);%
+  \node[font=\tiny, anchor=center]
+        at ([xshift=-0.5cm, yshift=-0.36cm]#1.center) {#5};%
+  \node[font=\tiny, anchor=center]
+        at ([xshift=0.5cm, yshift=-0.36cm]#1.center) {#6};%
+}
+
+\newcommand{\slidepurpose}[2]{%
+  \vspace*{-0.23cm}
+  \begin{center}
+  {\tiny
+  \setlength{\fboxsep}{3pt}%
+  \setlength{\fboxrule}{0.6pt}%
+  \fcolorbox{black!55}{gray!10}{%
+  \parbox{\dimexpr0.97\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright
+  \textbf{Role:} #1 \hfill \textbf{Project Stage:} #2}}}
+  \end{center}
+  \vspace{0.03cm}
+}
+
+\newcommand{\defitem}[2]{\textbf{#1}: #2\par\vspace{0.32em}}
+
+\newcommand{\placeholdergraphic}[2][0.62\textheight]{%
+  \fbox{\begin{minipage}[c][#1][c]{0.88\linewidth}
+  \centering\small\textbf{Asset placeholder}\\[0.25cm]
+  \texttt{#2}
+  \end{minipage}}
+}
+
+\newcommand{\solutionfigure}[2]{%
+  \begin{center}
+  \begin{minipage}[c][0.67\textheight][c]{\linewidth}
+  \centering
+  \IfFileExists{#1}{%
+    \includegraphics[width=0.98\linewidth,height=0.61\textheight,keepaspectratio]{#1}%
+  }{\placeholdergraphic[0.51\textheight]{#1}}
+  \end{minipage}
+  \vspace{0.06cm}
+  {\captionsetup{type=figure,font=tiny,justification=centering}
+  \captionof{figure}{#2}%
+  \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}{#2}}%
+  \recordfigureentry{#2}}
+  \end{center}
+}
+
+\newcommand{\tikzsolutionfigure}[2]{%
+  \begin{center}
+  \begin{minipage}[c][0.64\textheight][c]{\linewidth}
+  \centering
+  \begin{adjustbox}{max width=0.96\linewidth, max height=0.62\textheight}
+  #1
+  \end{adjustbox}
+  \end{minipage}
+  \vspace{0.06cm}
+  {\captionsetup{type=figure,font=tiny,justification=centering}
+  \captionof{figure}{#2}%
+  \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}{#2}}%
+  \recordfigureentry{#2}}
+  \end{center}
+}
+
+\renewcommand{\listfigurename}{List of Figures}
+\makeatletter
+\@ifundefined{tf@lof}{\newwrite\tf@lof}{}
+\immediate\openout\tf@lof=\jobname.lof\relax
+\newcommand{\storedfigurelist}{}
+\newcommand{\figurelistentry}[3]{%
+  \g@addto@macro\storedfigurelist{\noindent \textbf{Figure #1.} #2 \dotfill #3\par}%
+}
+\newcommand{\recordfigureentry}[1]{%
+  \protected@write\@auxout{}{\string\figurelistentry{\thefigure}{#1}{\thepage}}%
+}
+\newcommand{\dynamiclistoffigures}{%
+  \begingroup
+  \parindent=0pt
+  \parskip=0.35em
+  \footnotesize
+  \ifx\storedfigurelist\@empty
+    \textit{No figures listed yet.}%
+  \else
+    \storedfigurelist
+  \fi
+  \endgroup
+}
+\makeatother
+
+% ----------------------------------------------------------------------------
+% 3. PRESENTATION VARIABLES
+% ----------------------------------------------------------------------------
+\newcommand{\PresentationTitle}{Assistant Personnel MARL}
+\newcommand{\PresentationShortTitle}{MARL Agent}
+\newcommand{\PresentationSubtitle}{Learning + Autonomous AI Twin}
+\newcommand{\PresenterNames}{Karim Hanfaoui \& Imane Kafif}
+\newcommand{\AcademicSupervisor}{Mme. Kaoutar Karboub}
+\newcommand{\PresenterEmail}{Class: 5IADO-G2}
+\newcommand{\Programme}{Engineering Degree in Artificial Intelligence}
+\newcommand{\AcademicYear}{2026-2027}
+\newcommand{\PresentationDate}{October 2026}
+\newcommand{\PresentationLocation}{EMSI Orangers}
+\newcommand{\InstitutionName}{EMSI}
+\newcommand{\SchoolLogoPath}{logo.png}
+
+\newif\ifhaspartner
+\haspartnerfalse
+
+\title[\PresentationShortTitle]{\PresentationTitle}
+\subtitle{\PresentationSubtitle}
+\author[\PresenterNames]{\PresenterNames\inst{1}}
+\institute[EMSI]{%
+  \inst{1}\InstitutionName, \Programme\\
+  \textbf{Academic Supervisor:} \AcademicSupervisor\\
+  \PresenterEmail
+}
+\date[\AcademicYear]{\PresentationLocation, \PresentationDate}
+
+\titlegraphic{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north east,xshift=-0.45cm,yshift=-0.35cm] at (current page.north east) {%
+      \IfFileExists{\SchoolLogoPath}{%
+        \includegraphics[height=0.72cm]{\SchoolLogoPath}%
+      }{%
+        \fbox{\scriptsize\bfseries EMSI}%
+      }%
+    };
+  \end{tikzpicture}%
+}
+
+\AtBeginSection[]{%
+  \begin{frame}
+    \frametitle{Table of Contents}
+    \small
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Table of Contents}
+  \slidepurpose{Present the selected narrative and section order}{Navigation / global framing}
+  \small
+  \tableofcontents
+\end{frame}
+
+\section{Project Framing}
+
+\begin{frame}{Problem Statement}
+  \slidepurpose{State the concrete need and the central question}{Scientific framing}
+  \begin{alertblock}{Central Question}
+    How can we build a personal digital twin that autonomously executes tasks and dynamically adapts its behavior to the user's workflow using local resources?
+  \end{alertblock}
+  \vspace{0.15cm}
+  \small
+  \defitem{Current limitation}{Standard AI assistants are generic chatbots lacking persistent memory, unable to read unstructured visual data (handwritten notes), and incapable of taking autonomous actions on behalf of the user.}
+  \defitem{Expected outcome}{A dual-interface system powered by Multi-Agent Reinforcement Learning (MARL) that reads text/images via OCR/RAG, retains behavioral memory, and executes complex tasks seamlessly.}
+\end{frame}
+
+\begin{frame}{Segmentation of the Problem}
+  \slidepurpose{Break the problem into distinct solvable stages}{Scientific framing}
+  \tikzsolutionfigure{
+  \begin{tikzpicture}[node distance=0.9cm and 0.65cm]
+    \node[stage,fill=blue!12] (a) {1. Input\\{\scriptsize Unstructured Data}};
+    \node[stage,fill=violet!12,right=of a] (b) {2. Perception\\{\scriptsize OCR \& RAG}};
+    \node[stage,fill=orange!14,right=of b] (c) {3. Cognition\\{\scriptsize MARL Agents}};
+    \node[stage,fill=green!14,right=of c] (d) {4. Action\\{\scriptsize Tool Execution}};
+    \draw[flow] (a)--(b);
+    \draw[flow] (b)--(c);
+    \draw[flow] (c)--(d);
+    \node[note,below=0.25cm of a]{Images, PDFs, Text};
+    \node[note,below=0.25cm of b]{Vectorizing knowledge};
+    \node[note,below=0.25cm of c]{Routing \& Planning};
+    \node[note,below=0.25cm of d]{Behavioral adaptation};
+  \end{tikzpicture}
+  }{System breakdown from raw input to autonomous user-aligned action.}
+\end{frame}
+
+\section{Methodology and Planning}
+
+\begin{frame}{Methodology}
+  \slidepurpose{Show how the work was organised and iterated}{Organisation / planning}
+  \centering
+  \begin{tikzpicture}[node distance=1.2cm]
+    \node[stage,fill=blue!10] (p1) {Phase 1\\{\scriptsize Interface \& UI}};
+    \node[stage,fill=blue!18,right=of p1] (p2) {Phase 2\\{\scriptsize RAG \& OCR}};
+    \node[stage,fill=blue!26,right=of p2] (p3) {Phase 3\\{\scriptsize Multi-Agent}};
+    \node[stage,fill=blue!34,right=of p3] (p4) {Phase 4\\{\scriptsize RL Tuning}};
+    \draw[flow] (p1)--(p2);
+    \draw[flow] (p2)--(p3);
+    \draw[flow] (p3)--(p4);
+    \draw[flow,dashed] (p4.south) -- ++(0,-0.45) -| (p2.south)
+      node[pos=.25,below,font=\tiny]{Continuous preference feedback (DPO)};
+  \end{tikzpicture}
+  \vspace{0.35cm}
+  \small This iterative pipeline allows us to stabilize the basic interaction and document retrieval layers before introducing complex multi-agent behavior and behavioral alignment.
+\end{frame}
+
+\begin{frame}{Project Management --- Task Table}
+  \slidepurpose{Summarise work packages, duration and dependencies}{Organisation / planning}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.18}
+  \begin{adjustbox}{max width=0.98\textwidth}
+  \begin{tabular}{|c|p{6.1cm}|c|p{4.2cm}|}
+    \hline
+    \textbf{ID} & \textbf{Task} & \textbf{Duration} & \textbf{Predecessor / relation} \\ \hline
+    \rowcolor{green!12} E\textsubscript{0} & Environment Setup (Docker, ChromaDB, Tesseract) & 2 d & --- \checkmark \\ \hline
+    A & Setup Dual-Window Interface (Streamlit) & 5 d & E\textsubscript{0} (FS) \\ \hline
+    \rowcolor{green!12} B & Implement RAG (PDFs) and OCR (Photos) & 10 d & A (FS) \checkmark \\ \hline
+    C & Develop Agentic Core \& Memory Systems & 14 d & B (FS) \\ \hline
+    D & Integrate Multi-Agent Delegation (AutoGen) & 12 d & C (FS) \\ \hline
+    E & Reinforcement Learning (Preference Tuning) & 15 d & D (FS) \\ \hline
+  \end{tabular}
+  \end{adjustbox}
+  \vspace{0.2cm}
+  \tiny Scheduled across the academic semester for successful defense.
+\end{frame}
+
+\begin{frame}{Project Management --- Gantt Chart}
+  \slidepurpose{Project the validated tasks onto a readable timeline}{Organisation / planning}
+  \centering
+  \begin{adjustbox}{max width=0.98\textwidth,max totalheight=0.76\textheight}
+  \begin{ganttchart}[
+    hgrid,vgrid,x unit=.38cm,y unit chart=.55cm,y unit title=.5cm,
+    title label font=\scriptsize\bfseries,bar label font=\scriptsize,
+    bar/.append style={fill=blue!18,draw=blue!65!black},
+    group/.append style={fill=black!10,draw=black!65},
+    link/.style={-Latex,draw=black!60}]{1}{20}
+    \gantttitle{Project Timeline (Weeks)}{20}\\
+    \gantttitle{M1}{5}\gantttitle{M2}{5}\gantttitle{M3}{5}\gantttitle{M4}{5}\\
+    \ganttgroup{Foundation}{1}{6}\\
+    \ganttbar[name=env,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ Env Setup}{1}{1}\\
+    \ganttbar[name=a]{A Interface}{1}{2}\\
+    \ganttbar[name=b,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ B RAG \& OCR}{3}{6}\\
+    \ganttgroup{Intelligence}{7}{20}\\
+    \ganttbar[name=c]{C Core Memory}{7}{11}\\
+    \ganttbar[name=d]{D Agent System}{12}{15}\\
+    \ganttbar[name=e]{E RL Tuning}{16}{20}\\
+    \ganttlink{env}{a}\ganttlink{a}{b}\ganttlink{b}{c}\ganttlink{c}{d}\ganttlink{d}{e}
+  \end{ganttchart}
+  \end{adjustbox}
+\end{frame}
+
+\section{Design and Implementation}
+
+\begin{frame}{Proposed Architecture}
+  \slidepurpose{Show boundaries, components, data flow and responsibilities}{Design}
+  \tikzsolutionfigure{
+  \begin{tikzpicture}[node distance=1.05cm and 0.85cm]
+    \node[component,fill=blue!12] (client) {User Prompt\\\& Documents};
+    \node[component,fill=violet!12,right=of client] (interface) {Dual-Window\\Streamlit UI};
+    \node[component,fill=orange!13,right=of interface] (logic) {Agent Core\\(AutoGen)};
+    \node[datastore,fill=teal!14,right=of logic] (data) {ChromaDB\\Vector Store};
+    \node[component,fill=green!14,below=of logic] (external) {Ollama LLM\\(Qwen2.5-Coder)};
+    \node[component,fill=yellow!18,below=of interface] (ocr) {Tesseract\\OCR Engine};
+    \node[component,fill=red!10,below=of data] (watchdog) {Watchdog\\RAG Pipeline};
+    \draw[flow] (client)--(interface);
+    \draw[flow] (interface)--(logic);
+    \draw[flow] (logic)--(data);
+    \draw[flow] (logic)--(external);
+    \draw[flow] (interface)--(ocr);
+    \draw[flow] (ocr)--(logic);
+    \draw[flow] (watchdog)--(ocr);
+    \draw[flow] (watchdog)--(data);
+    \node[boundary,fit=(interface)(logic)(data)(external)(ocr)(watchdog),label={[font=\tiny\bfseries]above:Docker Compose Stack}] {};
+  \end{tikzpicture}
+  }{System architecture supporting memory, perception, and agentic reasoning.}
+\end{frame}
+
+\begin{frame}{Core Workflow}
+  \slidepurpose{Explain the most important end-to-end interaction}{Implementation}
+  \centering
+  \begin{adjustbox}{max width=0.94\linewidth}
+  \begin{tikzpicture}[node distance=0.75cm]
+    \node[stage,fill=blue!10] (w1) {Input\\{\scriptsize Prompt/Photo}};
+    \node[stage,fill=violet!12,right=of w1] (w2) {Extract\\{\scriptsize OCR/Text}} ;
+    \node[decision,fill=orange!10,right=0.8cm of w2] (w3) {Action\\Needed?};
+    \node[stage,fill=blue!18,right=0.8cm of w3] (w4) {Plan \& Act\\{\scriptsize Agent Crew}};
+    \node[result,right=of w4] (w5) {Execution\\{\scriptsize Twin Vibe}};
+    \draw[flow] (w1)--(w2);
+    \draw[flow] (w2)--(w3);
+    \draw[flow] (w3)--node[above,font=\tiny]{yes}(w4);
+    \draw[flow] (w4)--(w5);
+    \draw[flow] (w3.south)--++(0,-.8)-|node[pos=.25,below,font=\tiny]{direct response}(w1.south);
+  \end{tikzpicture}
+  \end{adjustbox}
+\end{frame}
+
+\begin{frame}{Technology Choices}
+  \slidepurpose{Connect each technology to a concrete responsibility}{Implementation}
+  \centering
+  \begin{adjustbox}{max width=0.9\linewidth}
+  \begin{tikzpicture}[node distance=.65cm]
+    \node[component,fill=blue!12] (t1) {Streamlit\\\tiny dual-interface};
+    \node[component,fill=violet!12,right=of t1] (t2) {AutoGen/LangChain\\\tiny orchestration};
+    \node[component,fill=orange!12,right=of t2] (t3) {ChromaDB \& Tesseract\\\tiny memory / OCR};
+    \node[component,fill=green!12,right=of t3] (t4) {TRL \& LoRA\\\tiny preference tuning};
+    \draw[flow] (t1)--(t2);
+    \draw[flow] (t2)--(t3);
+    \draw[flow] (t3)--(t4);
+  \end{tikzpicture}
+  \end{adjustbox}
+  \vspace{0.25cm}
+  \small Tools selected strictly for compatibility with limited local hardware environments (e.g., 8GB VRAM targets).
+\end{frame}
+
+\section{Validation and Results}
+
+\begin{frame}{Results}
+  \slidepurpose{Present verified outcomes against the stated objectives}{Validation}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Expected Deliverables}
+        \small
+        \begin{itemize}
+          \item \texttt{Separation of execution logs and chat via dual UI.}
+          \item \texttt{Seamless integration of handwritten notes via OCR.}
+          \item \texttt{Agents taking goal-driven autonomous actions.}
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Technical Limits}
+        \small
+        \begin{itemize}
+          \item \texttt{Heavy processing limits execution speed on local GPUs.}
+          \item \texttt{RL fine-tuning requires significant preference data.}
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Roadmap}
+  \slidepurpose{Separate delivered scope from realistic future work}{Closure}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \node[font=\bfseries\scriptsize,green!40!black] at (4.2,2.4) {Delivered};
+    \foreach \x/\label in {1.7/{Env Setup (Docker)},5.0/{RAG \& OCR Pipeline}}
+      \node[component,fill=green!25,draw=green!55!black] at (\x,1.7) {\label};
+    \node[font=\bfseries\scriptsize,blue!60!black] at (4.2,.9) {Core Scope (In Progress)};
+    \foreach \x/\label in {0.7/{UI Setup},2.8/{Local RAG},4.9/{Agent Roles},7.0/{RL Memory}}
+      \node[component,fill=blue!12] at (\x,0.2) {\label};
+    \node[font=\bfseries\scriptsize,gray] at (4.2,-0.7) {Future Extensions};
+    \foreach \x/\label in {1.7/{Cloud Scaling},4.0/{External APIs},6.3/{Voice Modules}}
+      \node[component,dashed,fill=gray!8] at (\x,-1.4) {\label};
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Conclusion}
+  \slidepurpose{Close on the core value and evidence}{Closure}
+  \begin{alertblock}{Key Takeaway}
+    By merging multi-agent orchestration with direct preference learning, we transform a generic LLM into an autonomous digital twin tailored precisely to the user's habits.
+  \end{alertblock}
+  \vspace{0.3cm}
+  \small
+  \begin{itemize}
+    \item \texttt{Combines RAG, OCR, and RL natively.}
+    \item \texttt{Preserves privacy by operating completely locally.}
+    \item \texttt{Lays the groundwork for predictive task execution.}
+  \end{itemize}
+  \centering
+  \vfill
+  \Large Thank you --- Questions?
+\end{frame}
+
+\end{document}

@@ -1,0 +1,38 @@
+# Tool Whitelist & Safety Permissions Configuration
+# Only tools explicitly listed here can be invoked by the Executor agent.
+
+tools:
+  python_sandbox:
+    enabled: true
+    description: "Execute Python code in a restricted subprocess without network access"
+    timeout_seconds: 15
+    memory_limit_mb: 512
+    require_confirmation: false
+
+  file_reader:
+    enabled: true
+    description: "Read contents of files confined strictly within the project workspace"
+    allowed_extensions: [".txt", ".md", ".pdf", ".docx", ".csv", ".json", ".py"]
+    require_confirmation: false
+
+  file_writer:
+    enabled: true
+    description: "Write or update files strictly within data/workspace/"
+    allowed_extensions: [".txt", ".md", ".csv", ".json"]
+    require_confirmation: false
+
+  notes_manager:
+    enabled: true
+    description: "List, create, and append personal scratchpad notes in volatile/episodic store"
+    require_confirmation: false
+
+  web_search:
+    enabled: false # Strictly disabled by default per local-first/privacy rules
+    description: "Search the web for external information"
+    require_confirmation: true
+
+security:
+  workspace_root: "data/workspace"
+  prevent_path_traversal: true
+  allow_shell_execution: false
+  allow_network_sockets: false
