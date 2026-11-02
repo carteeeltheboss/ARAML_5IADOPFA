@@ -66,3 +66,6 @@ adapters/
 *.synctex.gz
 *.fls
 *.fdb_latexmk
+
+results/test_chroma/
+*.sqlite3
