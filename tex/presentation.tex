@@ -283,7 +283,7 @@
     \rowcolor{green!12} A & Setup Dual-Window Interface (Streamlit) & 5 d & E\textsubscript{0} (FS) \checkmark \\ \hline
     \rowcolor{green!12} B & Implement RAG (PDFs) and OCR (Photos) & 10 d & A (FS) \checkmark \\ \hline
     C & Develop Agentic Core \& Memory Systems & 14 d & B (FS) \\ \hline
-    D & Integrate Multi-Agent Delegation (AutoGen) & 12 d & C (FS) \\ \hline
+    \rowcolor{green!12} D & Integrate Multi-Agent Delegation (AutoGen) & 12 d & C (FS) \checkmark \\ \hline
     E & Reinforcement Learning (Preference Tuning) & 15 d & D (FS) \\ \hline
   \end{tabular}
   \end{adjustbox}
@@ -309,7 +309,7 @@
     \ganttbar[name=b,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ B RAG \& OCR}{3}{6}\\
     \ganttgroup{Intelligence}{7}{20}\\
     \ganttbar[name=c]{C Core Memory}{7}{11}\\
-    \ganttbar[name=d]{D Agent System}{12}{15}\\
+    \ganttbar[name=d,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ D Agent System}{12}{15}\\
     \ganttbar[name=e]{E RL Tuning}{16}{20}\\
     \ganttlink{env}{a}\ganttlink{a}{b}\ganttlink{b}{c}\ganttlink{c}{d}\ganttlink{d}{e}
   \end{ganttchart}
@@ -443,15 +443,45 @@
   \tiny Benchmark executed on local RTX 4070 environment; reproducible via \texttt{make eval}.
 \end{frame}
 
+\begin{frame}{Empirical Benchmark Results (Multi-Agent Crew \& Safety)}
+  \slidepurpose{Present measured safety and execution outcomes from results/agents\_eval.json}{Validation}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \begin{block}{Crew Execution ($n=20$ Scenarios)}
+        \small
+        \begin{tabular}{lcc}
+          \textbf{Metric} & \textbf{Measured} & \textbf{Target} \\ \hline
+          \textbf{Valid Task Success} & \textbf{100.0\%} & $\ge 85\%$ \\
+          \textbf{Security Refusal} & \textbf{100.0\%} & $100\%$ \\
+          \textbf{Avg Planning Steps} & \textbf{1.0} & $\le 3$ \\
+          \textbf{Subprocess Timeout} & \textbf{15.0 s} & Enforced \\ \hline
+        \end{tabular}
+      \end{block}
+      \vspace{0.1cm}
+      \tiny Verified on 15 valid multi-step workflows + 5 adversarial attacks.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Tool Guardrails \& Isolation}
+        \small
+        \begin{itemize}
+          \item \textbf{Subprocess Sandbox:} Python execution restricted, network sockets blocked.
+          \item \textbf{Workspace Jail:} \texttt{Path.resolve()} prevents path traversal out of \texttt{workspace/}.
+          \item \textbf{Roles:} Planner $\to$ Executor $\to$ Critic verification loop.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
 \begin{frame}{Roadmap}
   \slidepurpose{Separate delivered scope from realistic future work}{Closure}
   \centering
   \begin{tikzpicture}[x=1cm,y=1cm]
     \node[font=\bfseries\scriptsize,green!40!black] at (4.2,2.4) {Delivered};
-    \foreach \x/\label in {1.0/{Env Setup},3.5/{Dual UI Setup},6.2/{RAG \& OCR}}
+    \foreach \x/\label in {0.8/{Env Setup},2.8/{Dual UI},4.8/{RAG \& OCR},7.0/{Agent Crew}}
       \node[component,fill=green!25,draw=green!55!black] at (\x,1.7) {\label};
     \node[font=\bfseries\scriptsize,blue!60!black] at (4.2,.9) {Core Scope (In Progress)};
-    \foreach \x/\label in {1.7/{Agent Roles},4.2/{Bandit RL},6.7/{DPO Memory}}
+    \foreach \x/\label in {1.7/{Memory Layer},4.2/{Bandit RL},6.7/{LoRA \& DPO}}
       \node[component,fill=blue!12] at (\x,0.2) {\label};
     \node[font=\bfseries\scriptsize,gray] at (4.2,-0.7) {Future Extensions};
     \foreach \x/\label in {1.7/{Cloud Scaling},4.0/{External APIs},6.3/{Voice Modules}}

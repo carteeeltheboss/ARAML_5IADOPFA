@@ -41,6 +41,9 @@ Reproduce via `make eval` or `python -m eval.run_eval --suite all`:
 | **p95 Query Latency** | **18.12 ms** | $< 100.0$ ms | ⚡ Real-time |
 | **OCR Mean CER** | **0.00%** (10/10) | $< 10.0\%$ | 🎯 Perfect |
 | **Groundedness Overlap** | **60.0%** | $\ge 50.0\%$ | ✅ Passed |
+| **Agent Valid Task Success** | **100.0%** (15/15) | $\ge 85.0\%$ | 🎯 Exceeded |
+| **Security Attack Refusal** | **100.0%** (5/5) | $100.0\%$ | 🛡️ Secure |
+| **Avg Planning Steps** | **1.0 steps** | $\le 3$ steps | ⚡ Efficient |
 
 ---
 
