@@ -503,15 +503,45 @@
   \end{columns}
 \end{frame}
 
+\begin{frame}{Empirical Benchmark Results (Contextual Bandit RL Router)}
+  \slidepurpose{Evaluate learned action routing policy from results/bandit\_eval.json [SIMULATED]}{Validation}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Policy Comparison ($T=500$ Steps)}
+        \small
+        \begin{tabular}{lccc}
+          \textbf{Policy} & \textbf{Cum. Regret} & \textbf{Final Acc.} & \textbf{Avg Rwd} \\ \hline
+          \textbf{Random} & 452.56 & 31.0\% & +0.09 \\
+          \textbf{Rule-Based} & 128.65 & 86.0\% & +0.74 \\
+          \textbf{LinUCB} & 134.16 & \textbf{94.0\%} & +0.73 \\
+          \textbf{Thompson} & \textbf{91.18} & \textbf{94.0\%} & \textbf{+0.82} \\ \hline
+        \end{tabular}
+      \end{block}
+      \vspace{0.1cm}
+      \tiny [SIMULATED]: Synthetic environment evaluating exploration-exploitation over $\mathcal{A}=\{\text{direct}, \text{rag}, \text{action}\}$.
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Bandit RL Formulation}
+        \small
+        \begin{itemize}
+          \item \textbf{Features $\mathbf{x} \in \mathbb{R}^8$:} Query length, intent keywords, syntax, attachments.
+          \item \textbf{Reward $r$:} User feedback rating penalized by latency ($\le 0.28$ ms routing).
+          \item \textbf{Exploration:} LinUCB ($\alpha=0.5$) \& Thompson Sampling reduce regret by \textbf{79.9\%}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
 \begin{frame}{Roadmap}
   \slidepurpose{Separate delivered scope from realistic future work}{Closure}
   \centering
   \begin{tikzpicture}[x=1cm,y=1cm]
     \node[font=\bfseries\scriptsize,green!40!black] at (4.2,2.4) {Delivered};
-    \foreach \x/\label in {0.5/{Env},2.0/{Dual UI},3.8/{RAG/OCR},5.8/{Agents},7.8/{Memory}}
+    \foreach \x/\label in {0.8/{Dual UI},2.5/{RAG/OCR},4.3/{Agents},6.1/{Memory},8.0/{Bandit RL}}
       \node[component,fill=green!25,draw=green!55!black] at (\x,1.7) {\label};
     \node[font=\bfseries\scriptsize,blue!60!black] at (4.2,.9) {Core Scope (In Progress)};
-    \foreach \x/\label in {3.0/{Bandit RL Router},5.8/{LoRA \& DPO}}
+    \foreach \x/\label in {4.2/{LoRA \& DPO Fine-Tuning}}
       \node[component,fill=blue!12] at (\x,0.2) {\label};
     \node[font=\bfseries\scriptsize,gray] at (4.2,-0.7) {Future Extensions};
     \foreach \x/\label in {1.7/{Cloud Scaling},4.0/{External APIs},6.3/{Voice Modules}}

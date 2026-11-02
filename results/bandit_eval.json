@@ -1,0 +1,40 @@
+{
+  "environment": "SIMULATED",
+  "description": "Offline synthetic simulation of user feedback with hidden intent payoff matrix",
+  "num_steps": 500,
+  "seed": 42,
+  "policies": {
+    "LinUCB": {
+      "final_cumulative_regret": 134.16,
+      "final_cumulative_reward": 365.84,
+      "overall_accuracy_pct": 73.8,
+      "initial_accuracy_pct (first 100)": 58.0,
+      "converged_accuracy_pct (last 100)": 94.0,
+      "avg_reward_per_step": 0.7317
+    },
+    "ThompsonSampling": {
+      "final_cumulative_regret": 91.18,
+      "final_cumulative_reward": 408.82,
+      "overall_accuracy_pct": 86.4,
+      "initial_accuracy_pct (first 100)": 70.0,
+      "converged_accuracy_pct (last 100)": 94.0,
+      "avg_reward_per_step": 0.8176
+    },
+    "Random": {
+      "final_cumulative_regret": 452.56,
+      "final_cumulative_reward": 47.44,
+      "overall_accuracy_pct": 33.8,
+      "initial_accuracy_pct (first 100)": 39.0,
+      "converged_accuracy_pct (last 100)": 31.0,
+      "avg_reward_per_step": 0.0949
+    },
+    "RuleBased": {
+      "final_cumulative_regret": 128.65,
+      "final_cumulative_reward": 371.35,
+      "overall_accuracy_pct": 87.4,
+      "initial_accuracy_pct (first 100)": 89.0,
+      "converged_accuracy_pct (last 100)": 86.0,
+      "avg_reward_per_step": 0.7427
+    }
+  }
+}

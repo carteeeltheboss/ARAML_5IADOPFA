@@ -16,7 +16,7 @@
 | **M2** | Perception: RAG + OCR (PyMuPDF, docx, Tesseract, ChromaDB) | ✅ done | 2026-11-02 | `feat(rag): m2 perception & hybrid retrieval` | Hit@5: 1.00, Hit@1: 0.83, Avg Latency: 10.8ms, CER: 0.00 |
 | **M3** | Agents + Whitelisted Tools (Researcher, Planner, Executor, Critic) | ✅ done | 2026-11-02 | `feat(agents): m3 multi-agent crew` | 100% task success (15/15), 100% security refusal (5/5), 20/20 tests passing |
 | **M4** | Memory & Personalization Layer (`episodes`, SQLite `twin.db`) | ✅ done | 2026-11-02 | `feat(memory): m4 episodic store & dpo pairs` | 100% exemplar recall, 13.9ms latency, 28/28 tests passing |
-| **M5** | Learned Multi-Agent Coordination (Bandit RL router) | ⬜ todo | 2026-11-02 | — | LinUCB / Thompson sampling, regret curves |
+| **M5** | Learned Multi-Agent Coordination (Bandit RL router) | ✅ done | 2026-11-02 | `feat(bandit): m5 contextual bandit router` | LinUCB 94.0% converged acc, Regret 134.16 vs 452.56, 34/34 tests passing |
 | **M6** | Preference Tuning with LoRA + DPO (`learning/dpo_train.py`) | ⬜ todo | 2026-11-02 | — | Pairwise win-rate eval, adapter loading |
 | **M7** | Hardening & Comprehensive Evaluation Report (`results/`) | ⬜ todo | 2026-11-02 | — | Profiling, latency, robustness, clean venv check |
 | **M8** | Defense Package (Final slides, video/demo script, tag `v1.0-defense`) | ⬜ todo | 2026-11-02 | — | Compiled `tex/presentation.pdf` |
