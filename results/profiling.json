@@ -1,0 +1,50 @@
+{
+  "timestamp": "2026-11-02 11:46:54",
+  "hardware_environment": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python_version": "3.12.10",
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "gpu": {
+      "gpu_detected": true,
+      "gpu_name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+      "total_vram_mb": 8188.0,
+      "free_vram_mb": 7945.0,
+      "used_vram_mb": 4.0
+    }
+  },
+  "latency_breakdown": [
+    {
+      "component": "Contextual Bandit Routing (LinUCB)",
+      "avg_latency_ms": 0.036,
+      "p95_latency_ms": 0.041,
+      "min_latency_ms": 0.028,
+      "max_latency_ms": 0.217,
+      "target_ms": "< 2.0 ms",
+      "status": "PASS"
+    },
+    {
+      "component": "ChromaDB Hybrid Search",
+      "avg_latency_ms": 11.781,
+      "p95_latency_ms": 15.163,
+      "min_latency_ms": 10.45,
+      "max_latency_ms": 16.071,
+      "target_ms": "< 50.0 ms",
+      "status": "PASS"
+    },
+    {
+      "component": "Sandboxed Python Subprocess",
+      "avg_latency_ms": 63.788,
+      "p95_latency_ms": 124.302,
+      "min_latency_ms": 35.316,
+      "max_latency_ms": 140.207,
+      "target_ms": "< 100.0 ms",
+      "status": "PASS"
+    }
+  ],
+  "estimated_e2e_response_budget": {
+    "routing_ms": 0.04,
+    "retrieval_ms": 11.78,
+    "tool_exec_ms": 63.79,
+    "total_pre_inference_ms": 75.6
+  }
+}
