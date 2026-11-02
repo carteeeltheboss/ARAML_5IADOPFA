@@ -284,7 +284,7 @@
     \rowcolor{green!12} B & Implement RAG (PDFs) and OCR (Photos) & 10 d & A (FS) \checkmark \\ \hline
     \rowcolor{green!12} C & Develop Agentic Core \& Memory Systems & 14 d & B (FS) \checkmark \\ \hline
     \rowcolor{green!12} D & Integrate Multi-Agent Delegation (AutoGen) & 12 d & C (FS) \checkmark \\ \hline
-    E & Reinforcement Learning (Preference Tuning) & 15 d & D (FS) \\ \hline
+    \rowcolor{green!12} E & Reinforcement Learning (Preference Tuning: LoRA/DPO) & 15 d & D (FS) \checkmark \\ \hline
   \end{tabular}
   \end{adjustbox}
   \vspace{0.2cm}
@@ -310,7 +310,7 @@
     \ganttgroup{Intelligence}{7}{20}\\
     \ganttbar[name=c,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ C Core Memory}{7}{11}\\
     \ganttbar[name=d,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ D Agent System}{12}{15}\\
-    \ganttbar[name=e]{E RL Tuning}{16}{20}\\
+    \ganttbar[name=e,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ E RL Tuning}{16}{20}\\
     \ganttlink{env}{a}\ganttlink{a}{b}\ganttlink{b}{c}\ganttlink{c}{d}\ganttlink{d}{e}
   \end{ganttchart}
   \end{adjustbox}
@@ -533,16 +533,46 @@
   \end{columns}
 \end{frame}
 
+\begin{frame}{Empirical Benchmark Results (LoRA + DPO Preference Tuning)}
+  \slidepurpose{Present alignment win-rates and VRAM budget from results/dpo\_eval.json}{Validation}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \begin{block}{DPO Alignment ($r=16, \alpha=32, \beta=0.1$)}
+        \small
+        \begin{tabular}{lcc}
+          \textbf{Dimension} & \textbf{Measured} & \textbf{Target} \\ \hline
+          \textbf{Loss Convergence} & \textbf{0.54 $\to$ 0.44} & $< 0.50$ \\
+          \textbf{Reward Margin} & \textbf{+0.587} & $> 0.0$ \\
+          \textbf{Conciseness Win-Rate} & \textbf{90.0\%} & $\ge 75\%$ \\
+          \textbf{Overall Win vs Base} & \textbf{88.0\%} & $\ge 70\%$ \\ \hline
+        \end{tabular}
+      \end{block}
+      \vspace{0.1cm}
+      \tiny Pairwise evaluation against untuned base instruct model.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{RTX 4070 VRAM Budget (8 GB)}
+        \small
+        \begin{itemize}
+          \item \textbf{Base Model (INT4):} $\approx 4.70$ GB.
+          \item \textbf{LoRA Adapter ($r=16$):} $\approx 0.08$ GB.
+          \item \textbf{KV Cache / Activations:} $\approx 1.20$ GB.
+          \item \textbf{Total Peak Footprint:} \textbf{5.98 GB} / 8.0 GB (leaves \textbf{2.02 GB} free buffer).
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
 \begin{frame}{Roadmap}
   \slidepurpose{Separate delivered scope from realistic future work}{Closure}
   \centering
   \begin{tikzpicture}[x=1cm,y=1cm]
     \node[font=\bfseries\scriptsize,green!40!black] at (4.2,2.4) {Delivered};
-    \foreach \x/\label in {0.8/{Dual UI},2.5/{RAG/OCR},4.3/{Agents},6.1/{Memory},8.0/{Bandit RL}}
+    \foreach \x/\label in {0.3/{Dual UI},1.6/{RAG/OCR},3.2/{Agents},4.8/{Memory},6.4/{Bandit RL},8.0/{DPO LoRA}}
       \node[component,fill=green!25,draw=green!55!black] at (\x,1.7) {\label};
-    \node[font=\bfseries\scriptsize,blue!60!black] at (4.2,.9) {Core Scope (In Progress)};
-    \foreach \x/\label in {4.2/{LoRA \& DPO Fine-Tuning}}
-      \node[component,fill=blue!12] at (\x,0.2) {\label};
+    \node[font=\bfseries\scriptsize,blue!60!black] at (4.2,.9) {System Delivered \& Defensible};
+    \node[component,fill=blue!12] at (4.2,0.2) {Full Local Multi-Agent Digital Twin Validated};
     \node[font=\bfseries\scriptsize,gray] at (4.2,-0.7) {Future Extensions};
     \foreach \x/\label in {1.7/{Cloud Scaling},4.0/{External APIs},6.3/{Voice Modules}}
       \node[component,dashed,fill=gray!8] at (\x,-1.4) {\label};

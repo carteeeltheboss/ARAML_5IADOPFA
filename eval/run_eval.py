@@ -492,9 +492,18 @@ def run_bandit_eval(
     return run_bandit_simulation(num_steps=num_steps, seed=seed, out_dir=out_dir)
 
 
+def run_dpo_eval(
+    data_path: Path | str = "results/prefs.jsonl",
+    out_dir: Path | str = "results",
+) -> dict[str, Any]:
+    """Execute DPO training verification and pairwise win-rate evaluation."""
+    from learning.dpo_train import run_dpo_training
+    return run_dpo_training(dataset_path=data_path, dry_run=True, output_dir=out_dir)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluation Suite for Personal Assistant MARL")
-    parser.add_argument("--suite", default="all", help="'rag', 'ocr', 'agents', 'memory', 'bandit', or 'all'")
+    parser.add_argument("--suite", default="all", help="'rag', 'ocr', 'agents', 'memory', 'bandit', 'dpo', or 'all'")
     args = parser.parse_args()
 
     if args.suite in ("rag", "all"):
@@ -507,6 +516,8 @@ def main() -> None:
         run_memory_eval()
     if args.suite in ("bandit", "all"):
         run_bandit_eval()
+    if args.suite in ("dpo", "all"):
+        run_dpo_eval()
 
 
 
