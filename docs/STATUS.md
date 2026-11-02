@@ -12,7 +12,7 @@
 | Milestone | Description | Status | Last Updated | Commit / Tag | Key Metrics / Notes |
 |---|---|:---:|---|---|---|
 | **M0** | Foundations, configs, CI, repo audit | ✅ done | 2026-11-02 | `chore(init): m0 foundations` | Dev branch initialized, environment detected, configs & CI verified |
-| **M1** | Skeleton: LLM wrapper (`core/llm.py`) + Dual-Window UI (`app/`) | ⬜ todo | 2026-11-02 | — | MockLLM, streaming event bus, two-pane layout |
+| **M1** | Skeleton: LLM wrapper (`core/llm.py`) + Dual-Window UI (`app/`) | ✅ done | 2026-11-02 | `feat(ui): m1 dual-window skeleton` | AppTest smoke tests green, MockLLM, UI visual generated |
 | **M2** | Perception: RAG + OCR (PyMuPDF, docx, Tesseract, ChromaDB) | ⬜ todo | 2026-11-02 | — | Evaluated on FR+EN sets, citations, anti-injection |
 | **M3** | Agents + Whitelisted Tools (Researcher, Planner, Executor, Critic) | ⬜ todo | 2026-11-02 | — | Sandbox python, file tools, security tests |
 | **M4** | Memory & Personalization Layer (`episodes`, SQLite `twin.db`) | ⬜ todo | 2026-11-02 | — | Feedback capture, preference pair generation |
