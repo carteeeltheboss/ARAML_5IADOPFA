@@ -14,13 +14,33 @@ Welcome to the **Personal Assistant MARL** repository! This project is a Multi-A
 
 ## 📋 Project Status
 
-| Phase | Status |
-|---|---|
-| **Environment Setup** | ✅ Completed |
-| **Watchdog RAG & OCR Pipeline** | ✅ Completed |
-| Interface & UI (Streamlit) | ⏳ Next |
-| Multi-Agent System (AutoGen) | ⏳ Planned |
-| RL / Preference Tuning (DPO) | ⏳ Planned |
+| Milestone | Deliverable | Status | Verified Metric |
+|---|---|:---:|---|
+| **M0** | Foundations, configs, CI, repo audit | ✅ Completed | All unit tests green, CI workflow active |
+| **M1** | Dual-Window UI (Streamlit) & Core Event Bus | ✅ Completed | Headless AppTest passing, live telemetry |
+| **M2** | Perception: RAG & OCR Pipeline (PyMuPDF, ChromaDB) | ✅ Completed | **Hit@5: 100.0%**, **Hit@1: 83.3%**, Avg Latency: 10.8ms |
+| **M3** | Multi-Agent Execution Crew & Whitelisted Tools | ⏳ Next | Planner, Executor, Critic, Sandbox |
+| **M4** | Episodic Memory & Personalization Layer | ⏳ Planned | Interaction logging, preference pairs |
+| **M5** | Learned Multi-Agent Coordination (Bandit RL) | ⏳ Planned | LinUCB routing, cumulative regret curves |
+| **M6** | Preference Tuning with LoRA + DPO | ⏳ Planned | Pairwise win-rate evaluation |
+| **M7** | System Hardening & Comprehensive Benchmark | ⏳ Planned | Full evaluation report |
+| **M8** | Defense Package & Final Presentation | ⏳ Planned | Slide deck & demo checklist |
+
+---
+
+## 📊 Empirical Evaluation Results (results/rag_eval.json)
+
+Reproduce via `make eval` or `python -m eval.run_eval --suite all`:
+
+| Benchmark Metric | Measured Score | Target Gate | Result |
+|---|:---:|:---:|:---:|
+| **Retrieval Hit@5** | **100.0%** (30/30) | $\ge 80.0\%$ | 🎯 Exceeded |
+| **Retrieval Hit@3** | **96.7%** (29/30) | $\ge 75.0\%$ | 🎯 Exceeded |
+| **Retrieval Hit@1** | **83.3%** (25/30) | $\ge 60.0\%$ | 🎯 Exceeded |
+| **Average Query Latency** | **10.82 ms** | $< 50.0$ ms | ⚡ Ultra-fast |
+| **p95 Query Latency** | **18.12 ms** | $< 100.0$ ms | ⚡ Real-time |
+| **OCR Mean CER** | **0.00%** (10/10) | $< 10.0\%$ | 🎯 Perfect |
+| **Groundedness Overlap** | **60.0%** | $\ge 50.0\%$ | ✅ Passed |
 
 ---
 

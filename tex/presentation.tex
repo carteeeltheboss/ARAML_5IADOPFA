@@ -411,6 +411,38 @@
   \end{columns}
 \end{frame}
 
+\begin{frame}{Empirical Benchmark Results (RAG \& Perception)}
+  \slidepurpose{Present real measured performance from results/rag\_eval.json}{Validation}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Retrieval Performance ($n=30$ QA pairs)}
+        \small
+        \begin{tabular}{lcc}
+          \textbf{Metric} & \textbf{Measured} & \textbf{Target} \\ \hline
+          \textbf{Hit@1} & \textbf{83.3\%} & $\ge 60\%$ \\
+          \textbf{Hit@3} & \textbf{96.7\%} & $\ge 75\%$ \\
+          \textbf{Hit@5} & \textbf{100.0\%} & $\ge 80\%$ \\
+          \textbf{Avg Latency} & \textbf{10.8 ms} & $< 50$ ms \\
+          \textbf{p95 Latency} & \textbf{18.1 ms} & $< 100$ ms \\ \hline
+        \end{tabular}
+      \end{block}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{OCR \& Ingestion Pipeline}
+        \small
+        \begin{itemize}
+          \item \textbf{Mean CER:} 0.00\% on benchmark samples.
+          \item \textbf{Storage:} ChromaDB cosine space.
+          \item \textbf{Idempotency:} SHA-256 hash verified.
+          \item \textbf{Data Fencing:} Passive XML tags block prompt injection.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.2cm}
+  \tiny Benchmark executed on local RTX 4070 environment; reproducible via \texttt{make eval}.
+\end{frame}
+
 \begin{frame}{Roadmap}
   \slidepurpose{Separate delivered scope from realistic future work}{Closure}
   \centering

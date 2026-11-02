@@ -1,0 +1,8 @@
+# Project Charter: Personal Assistant MARL
+Project Title: Personal Assistant MARL (Multi-Agent Reinforcement Learning Digital Twin)
+Academic Degree: Engineering Degree in Artificial Intelligence
+Academic Institution: EMSI (Ecole Marocaine des Sciences de l'Ingenieur - Orangers, Rabat)
+Academic Class: 5IADO-G2 (Promotion 2026-2027)
+Authors & Student Engineers: Karim HANFAOUI (@carteeeltheboss) and Imane Kafif
+Academic Supervisor: Mme. Kaoutar Karboub
+Core Vision: A privacy-preserving, local-first autonomous digital twin that mimics the user's communication style, digests handwritten study notes via OCR and RAG, and coordinates task execution through specialized agents.

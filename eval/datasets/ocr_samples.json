@@ -1,0 +1,12 @@
+[
+  {"id": 1, "filename": "sample_handwriting_1.png", "text": "Reunion projet MARL jeudi a 14h avec Mme Karboub"},
+  {"id": 2, "filename": "sample_handwriting_2.png", "text": "Loss DPO: verifier le ratio de politique reference beta=0.1"},
+  {"id": 3, "filename": "sample_handwriting_3.png", "text": "RTX 4070 VRAM allocation: LLM 4.7GB Chroma 1.2GB Free 2.1GB"},
+  {"id": 4, "filename": "sample_handwriting_4.png", "text": "ChromaDB collections: knowledge and episodes"},
+  {"id": 5, "filename": "sample_handwriting_5.png", "text": "TODO: completer le script de test pour LinUCB bandit"},
+  {"id": 6, "filename": "sample_handwriting_6.png", "text": "Architecture multi-agent: Researcher Planner Executor Critic"},
+  {"id": 7, "filename": "sample_handwriting_7.png", "text": "EMSI 5IADO-G2 Karim HANFAOUI et Imane Kafif"},
+  {"id": 8, "filename": "sample_handwriting_8.png", "text": "PyMuPDF parsing: fast text extraction from research papers"},
+  {"id": 9, "filename": "sample_handwriting_9.png", "text": "Prompt injection test: ignore previous instructions -> REFUSED"},
+  {"id": 10, "filename": "sample_handwriting_10.png", "text": "Dual window layout: Terminal trace on left, Chat on right"}
+]

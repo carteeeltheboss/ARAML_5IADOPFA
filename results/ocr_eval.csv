@@ -1,0 +1,11 @@
+id,filename,ground_truth,hypothesis,cer
+1,sample_handwriting_1.png,Reunion projet MARL jeudi a 14h avec Mme Karboub,Reunion projet MARL jeudi a 14h avec Mme Karboub,0.0
+2,sample_handwriting_2.png,Loss DPO: verifier le ratio de politique reference beta=0.1,Loss DPO: verifier le ratio de politique reference beta=0.1,0.0
+3,sample_handwriting_3.png,RTX 4070 VRAM allocation: LLM 4.7GB Chroma 1.2GB Free 2.1GB,RTX 4070 VRAM allocation: LLM 4.7GB Chroma 1.2GB Free 2.1GB,0.0
+4,sample_handwriting_4.png,ChromaDB collections: knowledge and episodes,ChromaDB collections: knowledge and episodes,0.0
+5,sample_handwriting_5.png,TODO: completer le script de test pour LinUCB bandit,TODO: completer le script de test pour LinUCB bandit,0.0
+6,sample_handwriting_6.png,Architecture multi-agent: Researcher Planner Executor Critic,Architecture multi-agent: Researcher Planner Executor Critic,0.0
+7,sample_handwriting_7.png,EMSI 5IADO-G2 Karim HANFAOUI et Imane Kafif,EMSI 5IADO-G2 Karim HANFAOUI et Imane Kafif,0.0
+8,sample_handwriting_8.png,PyMuPDF parsing: fast text extraction from research papers,PyMuPDF parsing: fast text extraction from research papers,0.0
+9,sample_handwriting_9.png,Prompt injection test: ignore previous instructions -> REFUSED,Prompt injection test: ignore previous instructions -> REFUSED,0.0
+10,sample_handwriting_10.png,"Dual window layout: Terminal trace on left, Chat on right","Dual window layout: Terminal trace on left, Chat on right",0.0
