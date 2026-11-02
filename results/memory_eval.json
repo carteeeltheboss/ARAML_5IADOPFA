@@ -1,0 +1,55 @@
+{
+  "summary": {
+    "timestamp": "2026-11-02 11:30:11",
+    "total_episodes": 5,
+    "positive_feedback_count": 3,
+    "negative_feedback_count": 2,
+    "dpo_preference_pairs_created": 2,
+    "exemplar_retrieval_precision": 1.0,
+    "avg_retrieval_latency_ms": 13.93,
+    "adapted_conciseness": "high",
+    "adapted_tone": "technical"
+  },
+  "records": [
+    {
+      "id": "ep_1",
+      "query": "How much VRAM should we allocate for Qwen2.5-7B INT4 on RTX 4070?",
+      "rating": 1,
+      "has_correction": false,
+      "exemplar_retrieved": true,
+      "retrieval_latency_ms": 13.1
+    },
+    {
+      "id": "ep_2",
+      "query": "Explain the difference between LinUCB and Thompson Sampling for agent routing.",
+      "rating": 1,
+      "has_correction": false,
+      "exemplar_retrieved": true,
+      "retrieval_latency_ms": 11.25
+    },
+    {
+      "id": "ep_3",
+      "query": "Quel est le sujet de notre projet 5IADO \u00e0 l'EMSI ?",
+      "rating": 1,
+      "has_correction": false,
+      "exemplar_retrieved": true,
+      "retrieval_latency_ms": 17.45
+    },
+    {
+      "id": "ep_4",
+      "query": "Draft a quick commit message for the sandbox tool.",
+      "rating": -1,
+      "has_correction": true,
+      "exemplar_retrieved": false,
+      "retrieval_latency_ms": 0.0
+    },
+    {
+      "id": "ep_5",
+      "query": "How do we run the evaluation suite offline?",
+      "rating": -1,
+      "has_correction": true,
+      "exemplar_retrieved": false,
+      "retrieval_latency_ms": 0.0
+    }
+  ]
+}
