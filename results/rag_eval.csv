@@ -1,0 +1,31 @@
+id,lang,query,expected_source,top_source,hit_at_1,hit_at_5,grounded,latency_ms
+1,en,What is the hardware target for Personal Assistant MARL?,hardware_specs.txt,project_charter.txt,False,True,False,17.11
+2,en,Which LLM quantization level is used to fit in 8GB VRAM?,hardware_specs.txt,hardware_specs.txt,True,True,True,12.06
+3,en,Who are the engineering authors of this project?,project_charter.txt,project_charter.txt,True,True,True,10.82
+4,fr,Qui est l'encadrante pédagogique du projet à l'EMSI?,project_charter.txt,hardware_specs.txt,False,True,False,10.16
+5,en,What are the three tiers of the memory system?,architecture.md,architecture.md,True,True,True,9.85
+6,en,How does Direct Preference Optimization differ from classical PPO?,ml_theory.md,ml_theory.md,True,True,True,8.29
+7,fr,Quel est le rôle du contextual bandit dans le système multi-agent?,ml_theory.md,ml_theory.md,True,True,False,9.74
+8,en,Which tool executes Python code safely?,tools_spec.txt,tools_spec.txt,True,True,True,9.61
+9,fr,Comment les fichiers d'images de notes manuscrites sont-ils traités?,perception.md,perception.md,True,True,False,8.71
+10,en,What is the chunk size and overlap configured for text splitting?,perception.md,perception.md,True,True,True,10.27
+11,en,Which local vector database is used for storing knowledge embeddings?,architecture.md,architecture.md,True,True,True,10.52
+12,fr,Quel modèle d'embedding léger est exécuté localement?,hardware_specs.txt,hardware_specs.txt,True,True,False,8.61
+13,en,How is idempotent ingestion guaranteed when re-dropping a file?,perception.md,perception.md,True,True,True,9.86
+14,fr,Pourquoi l'outil de recherche Web est-il désactivé par défaut?,tools_spec.txt,tools_spec.txt,True,True,False,9.02
+15,en,What are the four specialized agent roles in the autonomous crew?,architecture.md,architecture.md,True,True,True,9.95
+16,en,"Where are user interactions, ratings, and feedback pairs logged?",architecture.md,architecture.md,True,True,True,9.61
+17,fr,Quelle est la formule de la perte DPO?,ml_theory.md,hardware_specs.txt,False,True,False,8.39
+18,en,What is the purpose of the LinUCB exploration parameter alpha?,ml_theory.md,ml_theory.md,True,True,True,7.72
+19,fr,Dans quel dossier confiné les outils de fichiers peuvent-ils écrire?,tools_spec.txt,architecture.md,False,True,False,8.48
+20,en,What happens if a question asks for information not present in the notes?,perception.md,perception.md,True,True,True,10.53
+21,en,How does the dual-window interface divide user attention?,architecture.md,architecture.md,True,True,True,9.71
+22,fr,Quel format de documents bureautiques est supporté nativement?,perception.md,perception.md,True,True,True,10.21
+23,en,How is prompt injection prevented in ingested documents?,perception.md,perception.md,True,True,True,10.17
+24,en,Which driver and CUDA version were detected on Karim's machine?,hardware_specs.txt,hardware_specs.txt,True,True,True,10.69
+25,fr,Comment l'assistant apprend-il le style ou 'vibe' de Karim?,ml_theory.md,ml_theory.md,True,True,False,9.29
+26,en,What is the role of the Critic agent in task execution?,architecture.md,architecture.md,True,True,False,10.05
+27,fr,Quelle est la mémoire vive (RAM) disponible sur l'hôte de développement?,hardware_specs.txt,hardware_specs.txt,True,True,False,10.57
+28,en,What is the default primary LLM served through Ollama?,hardware_specs.txt,hardware_specs.txt,True,True,False,9.54
+29,fr,Quels événements sont émis sur le bus d'événements typé?,architecture.md,project_charter.txt,False,True,True,10.0
+30,en,What is the academic qualification targeted by this master project?,project_charter.txt,project_charter.txt,True,True,True,9.73

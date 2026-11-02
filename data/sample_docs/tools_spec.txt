@@ -1,0 +1,11 @@
+# Tool Specifications & Safety Hardening
+
+## Whitelisted Tools
+- python_sandbox: Executes Python code in a restricted subprocess with an execution timeout of 15 seconds and memory limit of 512MB. Network sockets and shell commands are strictly disabled.
+- file_reader: Reads text and documents within the sandboxed project directory.
+- file_writer: Writes outputs and generated reports strictly within data/workspace/ with path-traversal protection blocking '../' escapes.
+- notes_manager: Manages transient scratchpads and user reminders.
+- web_search: Explicitly disabled by default to maintain total local privacy and prevent telemetry leaks.
+
+## Execution Guardrails
+Every tool call emits a typed TOOL_CALL event before execution and a TOOL_RESULT event upon return. Destructive actions trigger explicit confirmation requirements.

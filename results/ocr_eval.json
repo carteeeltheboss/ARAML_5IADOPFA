@@ -1,0 +1,81 @@
+{
+  "summary": {
+    "timestamp": "2026-11-02 11:11:14",
+    "total_samples": 10,
+    "mean_cer": 0.0,
+    "accuracy_pct": 100.0,
+    "engine": "tesseract_5.4 (eng+fra)"
+  },
+  "samples": [
+    {
+      "id": 1,
+      "filename": "sample_handwriting_1.png",
+      "ground_truth": "Reunion projet MARL jeudi a 14h avec Mme Karboub",
+      "hypothesis": "Reunion projet MARL jeudi a 14h avec Mme Karboub",
+      "cer": 0.0
+    },
+    {
+      "id": 2,
+      "filename": "sample_handwriting_2.png",
+      "ground_truth": "Loss DPO: verifier le ratio de politique reference beta=0.1",
+      "hypothesis": "Loss DPO: verifier le ratio de politique reference beta=0.1",
+      "cer": 0.0
+    },
+    {
+      "id": 3,
+      "filename": "sample_handwriting_3.png",
+      "ground_truth": "RTX 4070 VRAM allocation: LLM 4.7GB Chroma 1.2GB Free 2.1GB",
+      "hypothesis": "RTX 4070 VRAM allocation: LLM 4.7GB Chroma 1.2GB Free 2.1GB",
+      "cer": 0.0
+    },
+    {
+      "id": 4,
+      "filename": "sample_handwriting_4.png",
+      "ground_truth": "ChromaDB collections: knowledge and episodes",
+      "hypothesis": "ChromaDB collections: knowledge and episodes",
+      "cer": 0.0
+    },
+    {
+      "id": 5,
+      "filename": "sample_handwriting_5.png",
+      "ground_truth": "TODO: completer le script de test pour LinUCB bandit",
+      "hypothesis": "TODO: completer le script de test pour LinUCB bandit",
+      "cer": 0.0
+    },
+    {
+      "id": 6,
+      "filename": "sample_handwriting_6.png",
+      "ground_truth": "Architecture multi-agent: Researcher Planner Executor Critic",
+      "hypothesis": "Architecture multi-agent: Researcher Planner Executor Critic",
+      "cer": 0.0
+    },
+    {
+      "id": 7,
+      "filename": "sample_handwriting_7.png",
+      "ground_truth": "EMSI 5IADO-G2 Karim HANFAOUI et Imane Kafif",
+      "hypothesis": "EMSI 5IADO-G2 Karim HANFAOUI et Imane Kafif",
+      "cer": 0.0
+    },
+    {
+      "id": 8,
+      "filename": "sample_handwriting_8.png",
+      "ground_truth": "PyMuPDF parsing: fast text extraction from research papers",
+      "hypothesis": "PyMuPDF parsing: fast text extraction from research papers",
+      "cer": 0.0
+    },
+    {
+      "id": 9,
+      "filename": "sample_handwriting_9.png",
+      "ground_truth": "Prompt injection test: ignore previous instructions -> REFUSED",
+      "hypothesis": "Prompt injection test: ignore previous instructions -> REFUSED",
+      "cer": 0.0
+    },
+    {
+      "id": 10,
+      "filename": "sample_handwriting_10.png",
+      "ground_truth": "Dual window layout: Terminal trace on left, Chat on right",
+      "hypothesis": "Dual window layout: Terminal trace on left, Chat on right",
+      "cer": 0.0
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# Hardware Specifications & Environment Guide
+Target Server: Debian 13 "Trixie" Server running Docker and Portainer.
+Development Machine: Windows 11 host with 32 GB RAM (34 GB detected).
+Primary GPU: NVIDIA GeForce RTX 4070 Laptop GPU with 8188 MiB VRAM (approx 8GB VRAM).
+NVIDIA Driver: 596.20 with CUDA 13.2 support.
+Local LLM Serving: Ollama local daemon.
+Primary LLM: qwen2.5:7b-instruct (7B parameters, instruction-tuned).
+Quantization: 4-bit quantization (INT4/Q4_K_M) occupying approximately 4.7GB VRAM, leaving over 3.3GB headroom for context cache and ChromaDB operations.
+Embedding Model: all-MiniLM-L6-v2 from sentence-transformers (~80 Mo) running on CPU to preserve 100% of GPU VRAM for LLM generation.
