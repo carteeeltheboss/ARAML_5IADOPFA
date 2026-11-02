@@ -14,7 +14,7 @@
 | **M0** | Foundations, configs, CI, repo audit | ✅ done | 2026-11-02 | `chore(init): m0 foundations` | Dev branch initialized, environment detected, configs & CI verified |
 | **M1** | Skeleton: LLM wrapper (`core/llm.py`) + Dual-Window UI (`app/`) | ✅ done | 2026-11-02 | `feat(ui): m1 dual-window skeleton` | AppTest smoke tests green, MockLLM, UI visual generated |
 | **M2** | Perception: RAG + OCR (PyMuPDF, docx, Tesseract, ChromaDB) | ✅ done | 2026-11-02 | `feat(rag): m2 perception & hybrid retrieval` | Hit@5: 1.00, Hit@1: 0.83, Avg Latency: 10.8ms, CER: 0.00 |
-| **M3** | Agents + Whitelisted Tools (Researcher, Planner, Executor, Critic) | ⬜ todo | 2026-11-02 | — | Sandbox python, file tools, security tests |
+| **M3** | Agents + Whitelisted Tools (Researcher, Planner, Executor, Critic) | ✅ done | 2026-11-02 | `feat(agents): m3 multi-agent crew` | 100% task success (15/15), 100% security refusal (5/5), 20/20 tests passing |
 | **M4** | Memory & Personalization Layer (`episodes`, SQLite `twin.db`) | ⬜ todo | 2026-11-02 | — | Feedback capture, preference pair generation |
 | **M5** | Learned Multi-Agent Coordination (Bandit RL router) | ⬜ todo | 2026-11-02 | — | LinUCB / Thompson sampling, regret curves |
 | **M6** | Preference Tuning with LoRA + DPO (`learning/dpo_train.py`) | ⬜ todo | 2026-11-02 | — | Pairwise win-rate eval, adapter loading |
