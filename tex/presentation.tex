@@ -280,7 +280,7 @@
     \hline
     \textbf{ID} & \textbf{Task} & \textbf{Duration} & \textbf{Predecessor / relation} \\ \hline
     \rowcolor{green!12} E\textsubscript{0} & Environment Setup (Docker, ChromaDB, Tesseract) & 2 d & --- \checkmark \\ \hline
-    A & Setup Dual-Window Interface (Streamlit) & 5 d & E\textsubscript{0} (FS) \\ \hline
+    \rowcolor{green!12} A & Setup Dual-Window Interface (Streamlit) & 5 d & E\textsubscript{0} (FS) \checkmark \\ \hline
     \rowcolor{green!12} B & Implement RAG (PDFs) and OCR (Photos) & 10 d & A (FS) \checkmark \\ \hline
     C & Develop Agentic Core \& Memory Systems & 14 d & B (FS) \\ \hline
     D & Integrate Multi-Agent Delegation (AutoGen) & 12 d & C (FS) \\ \hline
@@ -305,7 +305,7 @@
     \gantttitle{M1}{5}\gantttitle{M2}{5}\gantttitle{M3}{5}\gantttitle{M4}{5}\\
     \ganttgroup{Foundation}{1}{6}\\
     \ganttbar[name=env,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ Env Setup}{1}{1}\\
-    \ganttbar[name=a]{A Interface}{1}{2}\\
+    \ganttbar[name=a,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ A Interface}{1}{2}\\
     \ganttbar[name=b,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ B RAG \& OCR}{3}{6}\\
     \ganttgroup{Intelligence}{7}{20}\\
     \ganttbar[name=c]{C Core Memory}{7}{11}\\
@@ -379,6 +379,11 @@
   \small Tools selected strictly for compatibility with limited local hardware environments (e.g., 8GB VRAM targets).
 \end{frame}
 
+\begin{frame}{Dual-Window Interface (Streamlit)}
+  \slidepurpose{Demonstrate the separation of chat and agent brain reasoning}{Implementation}
+  \solutionfigure{assets/images/ui_m1.png}{Dual-window layout: Execution trace and telemetry (left) alongside grounded chat (right).}
+\end{frame}
+
 \section{Validation and Results}
 
 \begin{frame}{Results}
@@ -411,10 +416,10 @@
   \centering
   \begin{tikzpicture}[x=1cm,y=1cm]
     \node[font=\bfseries\scriptsize,green!40!black] at (4.2,2.4) {Delivered};
-    \foreach \x/\label in {1.7/{Env Setup (Docker)},5.0/{RAG \& OCR Pipeline}}
+    \foreach \x/\label in {1.0/{Env Setup},3.5/{Dual UI Setup},6.2/{RAG \& OCR}}
       \node[component,fill=green!25,draw=green!55!black] at (\x,1.7) {\label};
     \node[font=\bfseries\scriptsize,blue!60!black] at (4.2,.9) {Core Scope (In Progress)};
-    \foreach \x/\label in {0.7/{UI Setup},2.8/{Local RAG},4.9/{Agent Roles},7.0/{RL Memory}}
+    \foreach \x/\label in {1.7/{Agent Roles},4.2/{Bandit RL},6.7/{DPO Memory}}
       \node[component,fill=blue!12] at (\x,0.2) {\label};
     \node[font=\bfseries\scriptsize,gray] at (4.2,-0.7) {Future Extensions};
     \foreach \x/\label in {1.7/{Cloud Scaling},4.0/{External APIs},6.3/{Voice Modules}}
