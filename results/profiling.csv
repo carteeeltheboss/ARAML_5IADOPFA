@@ -1,0 +1,4 @@
+component,avg_latency_ms,p95_latency_ms,min_latency_ms,max_latency_ms,target_ms,status
+Contextual Bandit Routing (LinUCB),0.036,0.041,0.028,0.217,< 2.0 ms,PASS
+ChromaDB Hybrid Search,11.781,15.163,10.45,16.071,< 50.0 ms,PASS
+Sandboxed Python Subprocess,63.788,124.302,35.316,140.207,< 100.0 ms,PASS
