@@ -66,6 +66,24 @@
                  minimum height=1cm, align=center, font=\scriptsize\bfseries}
 }
 
+% --- Graph-driven slide vocabulary (added; matches the existing visual system) ---
+\tikzset{
+  stepon/.style={draw=blue!65!black, fill=blue!22, rounded corners=3pt,
+                 minimum width=1.2cm, minimum height=0.5cm, inner sep=1pt,
+                 align=center, font=\tiny\bfseries},
+  stepoff/.style={draw=gray!55, fill=gray!8, rounded corners=3pt,
+                  minimum width=1.2cm, minimum height=0.5cm, inner sep=1pt,
+                  align=center, font=\tiny, text=gray!70!black},
+  pain/.style={draw=red!60!black, fill=red!8, rounded corners=3pt,
+               minimum width=2.95cm, minimum height=0.8cm, inner sep=3pt,
+               align=center, font=\scriptsize\bfseries},
+  gain/.style={draw=green!50!black, fill=green!10, rounded corners=3pt,
+               minimum width=2.95cm, minimum height=0.8cm, inner sep=3pt,
+               align=center, font=\scriptsize\bfseries},
+  pill/.style={draw=black!45, rounded corners=8pt, inner sep=3pt,
+               align=center, font=\tiny}
+}
+
 \newcommand{\pertnode}[6]{%
   \node[draw, thick, minimum width=2cm, minimum height=1.15cm,
         fill=white, inner sep=0pt, outer sep=2pt, #2] (#1) at #3 {};%
@@ -133,6 +151,40 @@
   \end{center}
 }
 
+% --- Process stepper for the conception walkthrough slides (5 steps) ---
+\newcommand{\steptracker}[1]{%
+  \begin{center}
+  \begin{tikzpicture}[x=1.4cm, y=0.55cm]
+    \draw[gray!60, thick] (1,0) -- (5,0);
+    \foreach \i/\lab in {1/{1. OCR}, 2/{2. RAG}, 3/{3. Agents}, 4/{4. Action}, 5/{5. RL}}{%
+      \ifnum\i=#1\relax
+        \node[stepon] (c\i) at (\i,0) {\lab};
+      \else
+        \node[stepoff] (c\i) at (\i,0) {\lab};
+      \fi
+    }
+  \end{tikzpicture}
+  \end{center}
+  \vspace*{-0.14cm}
+}
+
+% --- Figure block sized for slides that carry a stepper + goal line ---
+\newcommand{\processfigure}[2]{%
+  \begin{center}
+  \begin{minipage}[c][0.5\textheight][c]{\linewidth}
+  \centering
+  \begin{adjustbox}{max width=0.96\linewidth, max height=0.5\textheight}
+  #1
+  \end{adjustbox}
+  \end{minipage}
+  \vspace{0.04cm}
+  {\captionsetup{type=figure,font=tiny,justification=centering}
+  \captionof{figure}{#2}%
+  \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}{#2}}%
+  \recordfigureentry{#2}}
+  \end{center}
+}
+
 \renewcommand{\listfigurename}{List of Figures}
 \makeatletter
 \@ifundefined{tf@lof}{\newwrite\tf@lof}{}
@@ -161,11 +213,11 @@
 % ----------------------------------------------------------------------------
 % 3. PRESENTATION VARIABLES
 % ----------------------------------------------------------------------------
-\newcommand{\PresentationTitle}{Assistant Personnel MARL}
-\newcommand{\PresentationShortTitle}{MARL Agent}
+\newcommand{\PresentationTitle}{Assistant Personnel}
+\newcommand{\PresentationShortTitle}{LoRA Agent}
 \newcommand{\PresentationSubtitle}{Learning + Autonomous AI Twin}
 \newcommand{\PresenterNames}{Karim Hanfaoui \& Imane Kafif}
-\newcommand{\AcademicSupervisor}{Mme. Kaoutar Karboub}
+\newcommand{\AcademicSupervisor}{Dr. Kaoutar Karboub}
 \newcommand{\PresenterEmail}{Class: 5IADO-G2}
 \newcommand{\Programme}{Engineering Degree in Artificial Intelligence}
 \newcommand{\AcademicYear}{2026-2027}
@@ -177,32 +229,36 @@
 \newif\ifhaspartner
 \haspartnerfalse
 
-\title[\PresentationShortTitle]{\PresentationTitle}
-\subtitle{\PresentationSubtitle}
-\author[\PresenterNames]{\PresenterNames\inst{1}}
-\institute[EMSI]{%
-  \inst{1}\InstitutionName, \Programme\\
-  \textbf{Academic Supervisor:} \AcademicSupervisor\\
-  \PresenterEmail
-}
-\date[\AcademicYear]{\PresentationLocation, \PresentationDate}
 
-\titlegraphic{%
-  \begin{tikzpicture}[remember picture,overlay]
-    \node[anchor=north east,xshift=-0.45cm,yshift=-0.35cm] at (current page.north east) {%
-      \IfFileExists{\SchoolLogoPath}{%
-        \includegraphics[height=0.72cm]{\SchoolLogoPath}%
-      }{%
-        \fbox{\scriptsize\bfseries EMSI}%
-      }%
-    };
-  \end{tikzpicture}%
+\title[Rapport Projet] 
+{Présentation Planning: Agent autonome jumelle}
+
+\subtitle{Conception, Modélisation et Développement.}
+
+\author[HANFAOUI.K et KAFIF.I] 
+{HANFAOUI Karim\inst{1} \and KAFIF. Imane\inst{2}}
+
+\institute[EMSI] 
+{
+  \inst{1} EMSI, 4ème Année IADO G2 - \\
+  Karim.Hanfaoui@emsi-edu.ma \\
+  \inst{2} EMSI, 4ème Année IADO G2 - \\
+  Imane.Kafif@emsi-edu.ma 
 }
 
-\AtBeginSection[]{%
+\date[MAR 2026] 
+{EMSI Les Orangers, Mars 2026}
+%\titlegraphic{\includegraphics[height=0.7cm]{logo.png}}
+\titlegraphic{
+    \begin{textblock*}{2cm}(12cm, -7.4cm) 
+        \includegraphics[height=0.7cm]{logo} 
+    \end{textblock*}
+}
+\AtBeginSection[]
+{
   \begin{frame}
-    \frametitle{Table of Contents}
-    \small
+    \frametitle{Table des Matières}
+    \slidepurpose{Repérer la section courante et le type de contenu qui suit}{Navigation / structuration}
     \tableofcontents[currentsection]
   \end{frame}
 }
@@ -226,10 +282,57 @@
   \begin{alertblock}{Central Question}
     How can we build a personal digital twin that autonomously executes tasks and dynamically adapts its behavior to the user's workflow using local resources?
   \end{alertblock}
-  \vspace{0.15cm}
-  \small
-  \defitem{Current limitation}{Standard AI assistants are generic chatbots lacking persistent memory, unable to read unstructured visual data (handwritten notes), and incapable of taking autonomous actions on behalf of the user.}
-  \defitem{Expected outcome}{A dual-interface system powered by Multi-Agent Reinforcement Learning (MARL) that reads text/images via OCR/RAG, retains behavioral memory, and executes complex tasks seamlessly.}
+  \vspace{0.1cm}
+  \centering
+  \begin{adjustbox}{max width=0.94\linewidth, max height=0.52\textheight}
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    \node[font=\scriptsize\bfseries, text=red!65!black, align=center] at (0,2.55)
+      {TODAY\\{\tiny generic chatbot}};
+    \node[font=\scriptsize\bfseries, text=green!40!black, align=center] at (7.6,2.55)
+      {TARGET\\{\tiny personal digital twin}};
+    \node[pain] (p1) at (0,1.6)  {\textcolor{red!70!black}{$\times$} No memory\\{\tiny every session starts from zero}};
+    \node[pain] (p2) at (0,0.62) {\textcolor{red!70!black}{$\times$} Blind to handwriting\\{\tiny cannot read notes \& photos}};
+    \node[pain] (p3) at (0,-0.36){\textcolor{red!70!black}{$\times$} Passive\\{\tiny gives advice, takes no action}};
+    \node[gain] (g1) at (7.6,1.6)  {\textcolor{green!50!black}{$\checkmark$} Persistent memory\\{\tiny remembers the user's habits}};
+    \node[gain] (g2) at (7.6,0.62) {\textcolor{green!50!black}{$\checkmark$} Perception\\{\tiny reads documents via OCR + RAG}};
+    \node[gain] (g3) at (7.6,-0.36){\textcolor{green!50!black}{$\checkmark$} Autonomy\\{\tiny executes tasks via MARL agents}};
+    \draw[-{Latex[length=3.2mm]}, very thick, draw=blue!65!black]
+      (1.85,0.62) -- node[above, font=\scriptsize\bfseries, text=blue!65!black] {our mission} (5.75,0.62);
+    \node[font=\tiny, text=gray!80!black] at (3.8,0.25) {100\% local --- privacy by design};
+  \end{tikzpicture}
+  \end{adjustbox}
+\end{frame}
+
+\begin{frame}{The Problem at a Glance}
+  \slidepurpose{Picture the gap between what exists and what the user needs}{Scientific framing}
+  \tikzsolutionfigure{
+  \begin{tikzpicture}[x=1cm, y=0.92cm]
+    \fill[gray!14] (0,-0.28) rectangle (10.4,0);
+    \fill[red!7] (0,0) rectangle (2.2,1.9);
+    \draw[thick, red!55!black] (0,0) rectangle (2.2,1.9);
+    \fill[green!12] (8.2,0) rectangle (10.4,1.9);
+    \draw[thick, green!50!black] (8.2,0) rectangle (10.4,1.9);
+    \node[align=center, font=\scriptsize\bfseries, text=red!65!black] at (1.1,1.42) {TODAY};
+    \node[align=center, font=\tiny, text=red!60!black] at (1.1,0.5) {generic chatbots\\forget $\cdot$ blind $\cdot$ passive};
+    \node[align=center, font=\scriptsize\bfseries, text=green!40!black] at (9.3,1.42) {NEEDED};
+    \node[align=center, font=\tiny, text=green!40!black] at (9.3,0.5) {digital twin\\remembers $\cdot$ sees $\cdot$ acts};
+    \node[stage, fill=blue!16, minimum width=1.42cm, minimum height=1.9cm,
+          font=\scriptsize\bfseries, inner sep=2pt] at (3.5,0.95) {Memory\\{\tiny RAG}};
+    \node[stage, fill=orange!18, minimum width=1.42cm, minimum height=1.9cm,
+          font=\scriptsize\bfseries, inner sep=2pt] at (5.3,0.95) {Perception\\{\tiny OCR}};
+    \node[stage, fill=violet!14, minimum width=1.42cm, minimum height=1.9cm,
+          font=\scriptsize\bfseries, inner sep=2pt] at (7.1,0.95) {Autonomy\\{\tiny MARL+RL}};
+    \draw[very thick, blue!65!black] (2.2,1.9) -- (8.2,1.9);
+    \node[font=\tiny\bfseries, text=blue!65!black, fill=white, inner sep=1.5pt] at (5.3,2.14) {our solution bridge};
+    \node[actor, fill=blue!10, font=\tiny\bfseries] (u) at (1.1,2.7) {User};
+    \node[actor, fill=green!20, font=\tiny\bfseries] (t) at (9.3,2.7) {Twin};
+    \draw[flow] (u.south) -- (1.1,1.98);
+    \draw[flow] (9.3,1.98) -- (t.south);
+    \node[font=\scriptsize\bfseries, text=gray!65!black] at (5.3,-0.55) {THE GAP};
+    \node[font=\tiny, text=gray!80!black] at (5.3,-0.95) {three missing capabilities separate the user from an autonomous twin};
+    \node[pill, fill=red!7, draw=red!55!black] at (5.3,-1.48) {hard constraint: 100\% local $\cdot$ privacy by design};
+  \end{tikzpicture}
+  }{How the problem looks: bridging the canyon between generic assistants and the personal digital twin.}
 \end{frame}
 
 \begin{frame}{Segmentation of the Problem}
@@ -250,6 +353,233 @@
   \end{tikzpicture}
   }{System breakdown from raw input to autonomous user-aligned action.}
 \end{frame}
+%========================================================================================
+
+% ============================================================================
+% STATE OF THE ART -- paste this block BEFORE \section{Methodology and Planning}
+% Uses only packages/styles already defined in your preamble.
+% ============================================================================
+\newcommand{\sotaY}{\textcolor{green!45!black}{$\checkmark$}}
+\newcommand{\sotaP}{\textcolor{orange!80!black}{$\circ$}}
+\newcommand{\sotaN}{\textcolor{red!70!black}{$\times$}}
+
+\section{State of the Art}
+
+% ---------------------------------------------------------------- OpenClaw
+\begin{frame}{SOTA 1/6 --- OpenClaw (Local Agent Runtime)}
+  \slidepurpose{Analyse the most visible open-source personal agent}{State of the art}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{What it offers}
+        \begin{itemize}
+          \item Open-source (MIT), self-hosted, local-first agent runtime
+          \item Plugs any LLM (cloud API or local Ollama) into files, shell and messaging apps
+          \item Skill/plugin system and proactive behavior (scheduled jobs)
+          \item Viral adoption: 350K+ GitHub stars since Nov. 2025
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{alertblock}{Limits for our goal}
+        \begin{itemize}
+          \item Executes code locally: real security risk (supply-chain attack reported in 2026)
+          \item No built-in OCR / handwriting pipeline
+          \item Memory is conversational: no weight-level adaptation (DPO/LoRA)
+          \item Heavy configuration; best results rely on paid cloud LLM APIs
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------- Khoj
+\begin{frame}{SOTA 2/6 --- Khoj (Self-Hosted Second Brain)}
+  \slidepurpose{Analyse personal knowledge assistants built on retrieval}{State of the art}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{What it offers}
+        \begin{itemize}
+          \item Open-source assistant that indexes notes and documents (RAG)
+          \item Clients: web, desktop, Obsidian, Emacs, WhatsApp
+          \item Works with local LLMs; 36K+ GitHub stars
+          \item Good user experience for search and question answering
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{alertblock}{Limits for our goal}
+        \begin{itemize}
+          \item Retrieval-centric: little autonomous task execution
+          \item No multi-agent delegation, no handwriting OCR focus
+          \item No preference learning from user feedback
+          \item Hosted Khoj Cloud sunset (Apr. 2026), AGPL-3.0 copyleft license
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------- Mem0 and Letta
+\begin{frame}{SOTA 3/6 --- Mem0 and Letta (Agent Memory Layers)}
+  \slidepurpose{Analyse dedicated long-term memory technologies for agents}{State of the art}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{What they offer}
+        \begin{itemize}
+          \item \textbf{Mem0}: drop-in memory layer, semantic search and graph memory (Apache 2.0)
+          \item \textbf{Letta (ex-MemGPT)}: stateful agents that edit their own memory (Apache 2.0)
+          \item Both can be self-hosted; managed cloud tiers also exist
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{alertblock}{Limits for our goal}
+        \begin{itemize}
+          \item Components, not complete assistants: no UI, no perception
+          \item No OCR: handwritten notes and photos stay invisible
+          \item Letta is powerful but complex to operate
+          \item Memory changes the prompt, never the model behavior
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------ AnythingLLM
+\begin{frame}{SOTA 4/6 --- AnythingLLM (All-in-One Local RAG)}
+  \slidepurpose{Analyse local chat-with-your-documents applications}{State of the art}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{What it offers}
+        \begin{itemize}
+          \item Desktop and Docker app for local or cloud LLMs
+          \item Built-in document chat (RAG), agents and custom tools
+          \item Workspaces and team management; free and open-source
+          \item Fast to deploy for non-developers
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{alertblock}{Limits for our goal}
+        \begin{itemize}
+          \item Document-centric: does not model the user's habits
+          \item Agents are single-loop tools, no specialist crew
+          \item Resource-heavy; some features still in beta
+          \item No feedback-driven fine-tuning
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------- Passive memory (Rewind etc.)
+\begin{frame}{SOTA 5/6 --- Rewind, Recall and Screenpipe (Passive Memory)}
+  \slidepurpose{Analyse tools that record the user's screen to build memory}{State of the art}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{What they offer}
+        \begin{itemize}
+          \item \textbf{Rewind/Limitless}: searchable record of the Mac screen and audio
+          \item \textbf{Microsoft Recall}: periodic screenshots + OCR, local search (Copilot+ PCs)
+          \item \textbf{Screenpipe}: open-source (MIT), local, cross-platform alternative
+          \item Strong perception: OCR over everything seen on screen
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{alertblock}{Limits for our goal}
+        \begin{itemize}
+          \item Record-and-search only: passive, no task execution
+          \item Rewind app shut down (Dec. 2025) after Meta bought Limitless: privacy promise broken
+          \item Recall is hardware-locked and drew privacy criticism
+          \item No agents, no learning from the user
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------- Agent frameworks
+\begin{frame}{SOTA 6/6 --- AutoGen, CrewAI and LangGraph (Frameworks)}
+  \slidepurpose{Analyse the orchestration toolkits used to build agent systems}{State of the art}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{What they offer}
+        \begin{itemize}
+          \item Multi-agent orchestration: roles, delegation, tool calling
+          \item LangGraph: explicit control of every node of the agent graph
+          \item Work with local models; large open-source communities
+          \item The natural building blocks for a digital twin
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{alertblock}{Limits for our goal}
+        \begin{itemize}
+          \item Toolkits, not products: everything must be engineered
+          \item No perception (OCR) and no persistent user model out of the box
+          \item No personalization loop: behavior stays generic
+          \item Quality depends entirely on integration work
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------- Comparison chart
+\begin{frame}{SOTA --- Comparison Chart}
+  \slidepurpose{Compare all existing technologies on the capabilities of a digital twin}{State of the art}
+  \centering
+  \scriptsize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{adjustbox}{max width=0.98\linewidth, max height=0.66\textheight}
+  \begin{tabular}{|l|*{6}{>{\centering\arraybackslash}p{1.45cm}|}}
+    \hline
+    \rowcolor{blue!12}
+    \textbf{Technology} & \textbf{Local \& private} & \textbf{OCR / vision} & \textbf{Persistent memory} & \textbf{Multi-agent} & \textbf{Acts alone} & \textbf{Learns (DPO/ LoRA)} \\ \hline
+    OpenClaw                 & \sotaP & \sotaN & \sotaY & \sotaP & \sotaY & \sotaN \\ \hline
+    Khoj                     & \sotaY & \sotaN & \sotaY & \sotaN & \sotaP & \sotaN \\ \hline
+    Mem0 / Letta             & \sotaP & \sotaN & \sotaY & \sotaP & \sotaP & \sotaN \\ \hline
+    AnythingLLM              & \sotaY & \sotaP & \sotaP & \sotaN & \sotaP & \sotaN \\ \hline
+    Rewind / Recall / Screenpipe & \sotaP & \sotaY & \sotaY & \sotaN & \sotaN & \sotaN \\ \hline
+    AutoGen / CrewAI / LangGraph & \sotaY & \sotaN & \sotaP & \sotaY & \sotaY & \sotaN \\ \hline
+    \rowcolor{green!14}
+    \textbf{Our twin (target)} & \sotaY & \sotaY & \sotaY & \sotaY & \sotaY & \sotaY \\ \hline
+  \end{tabular}
+  \end{adjustbox}
+  \vspace{0.15cm}
+
+  {\tiny \sotaY\ full support \quad \sotaP\ partial / depends on configuration \quad \sotaN\ absent \quad (authors' assessment, Nov. 2026; ``Our twin'' = design target, agents and RL still in progress)}
+\end{frame}
+
+% ------------------------------------------------------------ Gap analysis
+\begin{frame}{SOTA --- What Every Existing Solution Lacks}
+  \slidepurpose{Derive the research gap that justifies our project}{State of the art}
+  \footnotesize
+  \begin{alertblock}{Common flaws}
+    \begin{itemize}
+      \item \textbf{No integrated stack}: none combines OCR, memory, multi-agent delegation and learning in one local system
+      \item \textbf{Memory is not adaptation}: all store facts, none fine-tunes behavior from user feedback (DPO/LoRA)
+      \item \textbf{Handwriting is ignored}: only screen-capture tools do OCR, and none reads handwritten notes
+      \item \textbf{Fragile privacy}: cloud dependence, acquisitions (Rewind $\rightarrow$ Meta), hosted-service shutdowns, unsafe local execution
+      \item \textbf{Heavy and complex}: not designed for modest hardware (about 8\,GB VRAM) or quick setup
+    \end{itemize}
+  \end{alertblock}
+  \vspace{0.1cm}
+  \begin{block}{Our positioning}
+    A 100\% local twin that \emph{sees} (OCR), \emph{remembers} (RAG), \emph{acts} (agent crew) and \emph{adapts} (DPO/LoRA), sized for a student-grade GPU.
+  \end{block}
+\end{frame}
+
+% ============================ END OF STATE OF THE ART ======================
+
+%========================================================================================
 
 \section{Methodology and Planning}
 
@@ -342,6 +672,166 @@
   }{System architecture supporting memory, perception, and agentic reasoning.}
 \end{frame}
 
+\begin{frame}{Process 1/5 --- Perception (OCR)}
+  \slidepurpose{Explain how unstructured inputs become machine-readable text}{Design}
+  \steptracker{1}
+  {\small\textbf{Goal:} turn handwritten notes and photos into clean, machine-readable text.}
+  \vspace{0.06cm}
+  \processfigure{
+  \begin{tikzpicture}[x=1cm, y=0.95cm]
+    \node[component, fill=blue!10, minimum width=2.25cm, minimum height=1.0cm,
+          font=\scriptsize\bfseries] (i) at (1.2,0) {Photo / Scan\\{\tiny notebook page, PDF}};
+    \node[component, fill=violet!12, minimum width=2.0cm, minimum height=1.0cm,
+          font=\scriptsize\bfseries] (pre) at (3.6,0) {Preprocess\\{\tiny grayscale $\cdot$ deskew}};
+    \node[component, fill=orange!16, minimum width=2.0cm, minimum height=1.0cm,
+          font=\scriptsize\bfseries] (ocr) at (5.95,0) {Tesseract\\{\tiny text extraction}};
+    \node[component, fill=green!12, minimum width=2.25cm, minimum height=1.0cm,
+          font=\scriptsize\bfseries] (txt) at (8.5,0) {Clean text\\{\tiny split \& structured}};
+    \draw[flow] (i) -- (pre);
+    \draw[flow] (pre) -- (ocr);
+    \draw[flow] (ocr) -- (txt);
+    \node[font=\tiny\bfseries, text=gray!70!black, anchor=west] at (0.0,-1.3) {Example};
+    \begin{scope}[shift={(1.2,-2.35)}]
+      \node[draw=black!50, fill=yellow!12, rounded corners=2pt, minimum width=2.5cm,
+            minimum height=1.5cm, inner sep=0pt] (note) at (0,0) {};
+      \foreach \y in {0.42, 0.14, -0.14, -0.42}{
+        \draw[blue!45!black, thick, opacity=0.85]
+          plot[domain=-1.0:1.0, samples=26, smooth] (\x, {\y + 0.07*sin(280*\x)});
+      }
+    \end{scope}
+    \draw[-{Latex[length=2.6mm]}, very thick, draw=gray!75!black]
+      (2.75,-2.35) -- node[above, font=\tiny\bfseries] {OCR} (4.5,-2.35);
+    \node[draw=black!50, fill=green!10, rounded corners=2pt, minimum width=2.6cm,
+          minimum height=1.5cm, inner sep=3pt, align=center, font=\tiny] (out) at (5.9,-2.35)
+      {``Buy milk''\\``Call Imane''\\``Report due Friday''};
+    \node[note] at (1.2,-3.35) {input: handwriting};
+    \node[note] at (5.9,-3.35) {output: machine-readable text};
+  \end{tikzpicture}
+  }{Perception pipeline: a photo of a note becomes clean structured text via Tesseract OCR.}
+\end{frame}
+
+\begin{frame}{Process 2/5 --- Knowledge (RAG)}
+  \slidepurpose{Explain how documents are stored once and retrieved to ground answers}{Design}
+  \steptracker{2}
+  {\small\textbf{Goal:} ground every answer in the user's own documents --- no hallucinated facts.}
+  \vspace{0.06cm}
+  \processfigure{
+  \begin{tikzpicture}[x=1cm, y=1.05cm]
+    \node[font=\tiny\bfseries, text=violet!65!black, align=right, anchor=east] at (0.05,3.0)
+      {INGESTION\\{\scriptsize offline, once}};
+    \node[font=\tiny\bfseries, text=blue!65!black, align=right, anchor=east] at (0.05,0.0)
+      {RETRIEVAL\\{\scriptsize live, every query}};
+    \node[component, fill=violet!10, minimum width=2.1cm, font=\scriptsize\bfseries] (doc) at (1.35,3.0) {Documents\\{\tiny PDFs $\cdot$ notes}};
+    \node[component, fill=violet!14, minimum width=1.9cm, font=\scriptsize\bfseries] (chunk) at (3.55,3.0) {Chunking\\{\tiny split into passages}};
+    \node[component, fill=violet!18, minimum width=1.9cm, font=\scriptsize\bfseries] (emb) at (5.75,3.0) {Embeddings\\{\tiny vector encode}};
+    \draw[flow] (doc) -- (chunk);
+    \draw[flow] (chunk) -- (emb);
+    \node[datastore, fill=teal!16, minimum width=2.05cm, minimum height=1.15cm,
+          font=\scriptsize\bfseries] (vs) at (5.75,1.5) {ChromaDB\\{\tiny vector store}};
+    \draw[flow] (emb) -- (vs);
+    \node[component, fill=blue!10, minimum width=1.9cm, font=\scriptsize\bfseries] (q) at (1.35,0.0) {User query\\{\tiny the question}};
+    \node[component, fill=blue!14, minimum width=1.9cm, font=\scriptsize\bfseries] (qe) at (3.55,0.0) {Query embed\\{\tiny same encoder}};
+    \node[component, fill=orange!14, minimum width=2.1cm, font=\scriptsize\bfseries] (srch) at (5.75,0.0) {Similarity\\{\tiny top-$k$ chunks}};
+    \draw[flow] (q) -- (qe);
+    \draw[flow] (qe) -- (srch);
+    \draw[flow] (vs) -- node[right, font=\tiny] {top-$k$} (srch);
+    \node[component, fill=green!12, minimum width=2.1cm, font=\scriptsize\bfseries] (llm) at (8.05,0.0) {Local LLM\\{\tiny query + context}};
+    \node[result] (ans) at (8.05,1.55) {Grounded\\answer};
+    \draw[flow] (srch) -- (llm);
+    \draw[flow] (llm) -- node[right, font=\tiny] {cites sources} (ans);
+    \node[note] at (5.75,-0.8) {retrieved chunks injected into the prompt = no hallucination};
+  \end{tikzpicture}
+  }{RAG flow: documents are embedded into ChromaDB once; each query retrieves the top-$k$ chunks that ground the answer.}
+\end{frame}
+
+\begin{frame}{Process 3/5 --- Cognition (Agent Crew)}
+  \slidepurpose{Show how one orchestrator delegates goals to specialist agents}{Design}
+  \steptracker{3}
+  {\small\textbf{Goal:} decompose a goal, delegate to specialists, return only verified results (AutoGen).}
+  \vspace{0.06cm}
+  \processfigure{
+  \begin{tikzpicture}[x=1cm, y=0.95cm]
+    \node[stage, fill=orange!18, minimum width=3.6cm, minimum height=1.05cm] (orch) at (4.6,2.5)
+      {Orchestrator\\{\tiny AutoGen --- routes, delegates, verifies}};
+    \node[actor, fill=blue!10, font=\tiny\bfseries] (user) at (0.6,2.5) {User};
+    \draw[-{Latex[length=2.4mm]}, thick] ([yshift=3pt]user.east) --
+      node[above, font=\tiny]{goal} ([yshift=3pt]orch.west);
+    \draw[-{Latex[length=2.4mm]}, thick] ([yshift=-3pt]orch.west) --
+      node[below, font=\tiny]{answer} ([yshift=-3pt]user.east);
+    \node[component, fill=blue!14, minimum width=2.0cm, font=\scriptsize\bfseries] (pl) at (1.25,0.8) {Planner\\{\tiny decomposes the goal}};
+    \node[component, fill=violet!14, minimum width=2.0cm, font=\scriptsize\bfseries] (rt) at (3.5,0.8) {Retriever\\{\tiny queries memory}};
+    \node[component, fill=teal!14, minimum width=2.0cm, font=\scriptsize\bfseries] (ex) at (5.75,0.8) {Executor\\{\tiny runs tools \& code}};
+    \node[component, fill=yellow!20, minimum width=2.0cm, font=\scriptsize\bfseries] (cr) at (8.0,0.8) {Critic\\{\tiny validates output}};
+    \foreach \n in {pl,rt,ex,cr}{
+      \draw[flow] (orch.south) -- (\n.north);
+      \draw[flow, dashed, draw=gray!60!black] (\n.north) to[bend right=14] (orch.south);
+    }
+    \node[note] at (4.6,-0.05) {specialists report to the orchestrator $\rightarrow$ auditable, traceable conversations};
+  \end{tikzpicture}
+  }{Multi-agent delegation: the orchestrator fans work out to specialists and collects verified results.}
+\end{frame}
+
+\begin{frame}{Process 4/5 --- Action (Execution Loop)}
+  \slidepurpose{Show how tasks run autonomously until verified}{Design}
+  \steptracker{4}
+  {\small\textbf{Goal:} think, act, observe, adapt --- autonomously, until the goal is verified (ReAct).}
+  \vspace{0.06cm}
+  \processfigure{
+  \begin{tikzpicture}[x=1cm, y=0.95cm]
+    \node[datastore, fill=teal!16, minimum width=2.0cm, minimum height=1.1cm,
+          font=\scriptsize\bfseries] (mem) at (0,0) {Memory\\{\tiny profile+history}};
+    \node[stage, fill=blue!14, minimum width=2.3cm, minimum height=0.95cm,
+          font=\scriptsize\bfseries] (plan) at (0,2.3) {1. Plan\\{\tiny pick the next tool}};
+    \node[stage, fill=orange!16, minimum width=2.3cm, minimum height=0.95cm,
+          font=\scriptsize\bfseries] (act) at (2.75,0) {2. Act\\{\tiny run tool / code}};
+    \node[stage, fill=violet!14, minimum width=2.3cm, minimum height=0.95cm,
+          font=\scriptsize\bfseries] (obs) at (0,-2.3) {3. Observe\\{\tiny read the result}};
+    \node[stage, fill=yellow!20, minimum width=2.3cm, minimum height=0.95cm,
+          font=\scriptsize\bfseries] (refl) at (-2.75,0) {4. Reflect\\{\tiny adapt or finish}};
+    \draw[very thick, -{Latex[length=3mm]}, draw=gray!75!black] (plan) to[bend left=16] (act);
+    \draw[very thick, -{Latex[length=3mm]}, draw=gray!75!black] (act) to[bend left=16] (obs);
+    \draw[very thick, -{Latex[length=3mm]}, draw=gray!75!black] (obs) to[bend left=16] (refl);
+    \draw[very thick, -{Latex[length=3mm]}, draw=gray!75!black] (refl) to[bend left=16] (plan);
+    \draw[flow, dashed] (mem) -- (plan);
+    \draw[flow, dashed] (mem) -- (act);
+    \draw[flow, dashed] (mem) -- (obs);
+    \draw[flow, dashed] (mem) -- (refl);
+    \node[result] (done) at (5.6,1.4) {Task done\\{\tiny goal verified}};
+    \draw[flow] (act) -- node[above, font=\tiny]{goal met} (done);
+    \node[note] at (0,-3.15) {every turn is stored in memory --- the loop learns the user's workflow};
+  \end{tikzpicture}
+  }{Execution as a ReAct wheel: plan, act, observe, reflect --- with memory at the hub.}
+\end{frame}
+
+\begin{frame}{Process 5/5 --- Learning (RL Adaptation)}
+  \slidepurpose{Show how the twin adapts to the user's preferences over time}{Design}
+  \steptracker{5}
+  {\small\textbf{Goal:} user feedback becomes a reward that fine-tunes the twin (DPO / LoRA).}
+  \vspace{0.06cm}
+  \processfigure{
+  \begin{tikzpicture}[x=1cm, y=0.95cm]
+    \node[stage, fill=orange!16, minimum width=2.3cm, font=\scriptsize\bfseries] (tw) at (0.0,1.3) {Twin acts\\{\tiny proposes a behavior}};
+    \node[actor, fill=blue!10, font=\tiny\bfseries] (usr) at (2.9,1.3) {User};
+    \node[stage, fill=red!10, minimum width=2.6cm, font=\scriptsize\bfseries] (fb) at (2.9,-0.7) {Feedback\\{\tiny $\checkmark$ keep \; $\times$ change}};
+    \node[stage, fill=green!14, minimum width=2.3cm, font=\scriptsize\bfseries] (upd) at (0.0,-0.7) {Update\\{\tiny DPO / LoRA weights}};
+    \draw[flow] (tw) -- node[above, font=\tiny]{action} (usr);
+    \draw[flow] (usr) -- node[right, font=\tiny]{rate} (fb);
+    \draw[flow] (fb) -- node[below, font=\tiny]{reward} (upd);
+    \draw[flow] (upd) -- node[left, font=\tiny]{better} (tw);
+    \node[font=\tiny\bfseries, text=green!40!black, align=center] at (7.35,2.05) {alignment with the user};
+    \draw[thick, gray!50] (5.6,-1.35) -- (9.2,-1.35);
+    \foreach \i/\h in {1/0.55, 2/1.0, 3/1.45, 4/1.9, 5/2.3}{
+      \fill[green!35] ({5.85+0.66*\i-0.23}, -1.35) rectangle ({5.85+0.66*\i+0.23}, {-1.35+\h});
+    }
+    \foreach \i in {1,2,3,4,5}{
+      \node[font=\tiny, anchor=north] at ({5.85+0.66*\i}, -1.4) {v\i};
+    }
+    \node[note] at (7.4, 1.55) {each feedback round $\rightarrow$ twin closer to the user};
+    \draw[flow, dashed] (fb.east) to[bend right=12] node[below, font=\tiny]{iterations} (6.0,-1.0);
+  \end{tikzpicture}
+  }{Preference learning loop: feedback becomes a reward signal; alignment grows with every DPO/LoRA update.}
+\end{frame}
+
 \begin{frame}{Core Workflow}
   \slidepurpose{Explain the most important end-to-end interaction}{Implementation}
   \centering
@@ -383,27 +873,35 @@
 
 \begin{frame}{Results}
   \slidepurpose{Present verified outcomes against the stated objectives}{Validation}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Expected Deliverables}
-        \small
-        \begin{itemize}
-          \item \texttt{Separation of execution logs and chat via dual UI.}
-          \item \texttt{Seamless integration of handwritten notes via OCR.}
-          \item \texttt{Agents taking goal-driven autonomous actions.}
-        \end{itemize}
-      \end{block}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{alertblock}{Technical Limits}
-        \small
-        \begin{itemize}
-          \item \texttt{Heavy processing limits execution speed on local GPUs.}
-          \item \texttt{RL fine-tuning requires significant preference data.}
-        \end{itemize}
-      \end{alertblock}
-    \end{column}
-  \end{columns}
+  \centering
+  \begin{adjustbox}{max width=0.98\linewidth, max height=0.68\textheight}
+  \begin{tikzpicture}[x=1cm, y=0.85cm]
+    \node[font=\scriptsize\bfseries, text=green!40!black, anchor=west] at (0.1,3.45) {Delivered objectives};
+    \node[component, fill=green!12, minimum width=6.0cm, minimum height=0.72cm,
+          font=\scriptsize\bfseries, anchor=west] (o1) at (0.1,2.7)
+      {\textcolor{green!45!black}{$\checkmark$}\; Dual UI --- chat \& logs separated};
+    \draw[rounded corners=2pt, fill=green!45] (0.1,2.12) rectangle (6.0,2.28);
+    \node[font=\tiny, text=green!40!black, anchor=west] at (6.15,2.2) {done};
+    \node[component, fill=green!12, minimum width=6.0cm, minimum height=0.72cm,
+          font=\scriptsize\bfseries, anchor=west] (o2) at (0.1,1.55)
+      {\textcolor{green!45!black}{$\checkmark$}\; Handwritten notes via OCR};
+    \draw[rounded corners=2pt, fill=green!45] (0.1,0.97) rectangle (6.0,1.13);
+    \node[font=\tiny, text=green!40!black, anchor=west] at (6.15,1.05) {done};
+    \node[component, fill=blue!12, minimum width=6.0cm, minimum height=0.72cm,
+          font=\scriptsize\bfseries, anchor=west] (o3) at (0.1,0.4)
+      {$\circ$\; Goal-driven autonomous agents};
+    \draw[rounded corners=2pt, fill=gray!12] (0.1,-0.18) rectangle (6.0,-0.02);
+    \draw[rounded corners=2pt, fill=blue!40] (0.1,-0.18) rectangle (3.7,-0.02);
+    \node[font=\tiny, text=blue!60!black, anchor=west] at (3.85,-0.1) {in progress};
+    \node[font=\scriptsize\bfseries, text=red!60!black, anchor=west] at (7.3,3.45) {Technical limits};
+    \node[component, fill=red!8, minimum width=5.3cm, minimum height=1.0cm,
+          font=\scriptsize, anchor=west, align=left] (l1) at (7.3,2.5)
+      {\textbf{! Local GPU slows execution}\\{\tiny mitigation: batch \& queue heavy jobs}};
+    \node[component, fill=red!8, minimum width=5.3cm, minimum height=1.0cm,
+          font=\scriptsize, anchor=west, align=left] (l2) at (7.3,1.0)
+      {\textbf{! RL needs preference data}\\{\tiny mitigation: collect from real usage}};
+  \end{tikzpicture}
+  \end{adjustbox}
 \end{frame}
 
 \begin{frame}{Roadmap}
@@ -420,6 +918,34 @@
     \foreach \x/\label in {1.7/{Cloud Scaling},4.0/{External APIs},6.3/{Voice Modules}}
       \node[component,dashed,fill=gray!8] at (\x,-1.4) {\label};
   \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{The Twin Formula}
+  \slidepurpose{Compress the whole project into one visual equation}{Closure}
+  \centering
+  \vspace{0.1cm}
+  \begin{adjustbox}{max width=0.98\linewidth, max height=0.6\textheight}
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    \node[component, fill=blue!14, minimum width=2.05cm, minimum height=1.15cm,
+          font=\scriptsize\bfseries] (llm) at (0,0) {Generic LLM\\{\tiny local Ollama}};
+    \node[font=\Large\bfseries, text=blue!65!black] at (1.28,0) {$+$};
+    \node[component, fill=violet!14, minimum width=1.85cm, minimum height=1.15cm,
+          font=\scriptsize\bfseries] (mem) at (2.62,0) {RAG memory\\{\tiny ChromaDB}};
+    \node[font=\Large\bfseries, text=blue!65!black] at (3.9,0) {$+$};
+    \node[component, fill=orange!16, minimum width=1.85cm, minimum height=1.15cm,
+          font=\scriptsize\bfseries] (ocr) at (5.22,0) {OCR eyes\\{\tiny Tesseract}};
+    \node[font=\Large\bfseries, text=blue!65!black] at (6.5,0) {$+$};
+    \node[component, fill=teal!14, minimum width=1.95cm, minimum height=1.15cm,
+          font=\scriptsize\bfseries] (ag) at (7.85,0) {Agent crew\\{\tiny AutoGen}};
+    \node[font=\Large\bfseries, text=blue!65!black] at (9.12,0) {$+$};
+    \node[component, fill=green!16, minimum width=1.85cm, minimum height=1.15cm,
+          font=\scriptsize\bfseries] (rl) at (10.45,0) {RL tuning\\{\tiny DPO / LoRA}};
+    \draw[-{Latex[length=4mm]}, very thick, draw=blue!65!black] (5.2,-1.0) -- (5.2,-1.75);
+    \node[stage, fill=green!20, minimum width=5.2cm, minimum height=1.05cm,
+          font=\small\bfseries] (twin) at (5.2,-2.55)
+      {Your Digital Twin\\{\scriptsize autonomous $\cdot$ private $\cdot$ personalized}};
+  \end{tikzpicture}
+  \end{adjustbox}
 \end{frame}
 
 \begin{frame}{Conclusion}
