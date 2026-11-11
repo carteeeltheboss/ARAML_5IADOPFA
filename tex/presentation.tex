@@ -384,6 +384,453 @@
   \solutionfigure{assets/images/ui_m1.png}{Dual-window layout: Execution trace and telemetry (left) alongside grounded chat (right).}
 \end{frame}
 
+% ============================================================================
+% ADDITION: PHASE 2 WALKTHROUGH (all pre-existing slides remain unchanged)
+% ============================================================================
+\section{Phase 2: RAG \& OCR Step by Step}
+
+% Local helpers keep this addition self-contained and use editable vector art.
+\newcommand{\phtop}[2]{%
+  \slidepurpose{#2}{Phase 2 / #1}%
+  \vspace{-0.1cm}%
+}
+\newcommand{\phbottom}[2]{%
+  \vspace{0.12cm}\par
+  {\small\color{blue!65!black}\textbf{Why this step?} #1\par}
+  \vspace{0.08cm}
+  {\tiny\color{gray!80!black}\textbf{Evidence / status:} #2\par}
+}
+\tikzset{
+  phbox/.style={draw=blue!55!black,rounded corners=4pt,fill=blue!7,
+    text width=2.45cm,minimum height=1cm,align=center,font=\small,inner sep=6pt},
+  phnext/.style={phbox,draw=orange!75!black,fill=orange!10},
+  phdata/.style={phbox,draw=teal!65!black,fill=teal!8},
+  phlabel/.style={font=\scriptsize,align=center,text=gray!80!black}
+}
+
+\begin{frame}{Phase 2 --- Turn Personal Files into Searchable Evidence}
+  \phtop{Pipeline map}{Understand OCR, retrieval, and generation as separate operations}
+  \centering
+  \begin{tikzpicture}[node distance=0.5cm and 0.6cm]
+    \node[phbox] (a) {\textbf{1--5: Read}\\File intake, routing,\\OCR, quality checks};
+    \node[phbox,right=of a] (b) {\textbf{6--9: Remember}\\Clean, chunk,\\embed, index};
+    \node[phdata,right=of b] (c) {\textbf{10--13: Answer}\\Retrieve, rank,\\ground, cite};
+    \draw[flow] (a)--(b); \draw[flow] (b)--(c);
+    \node[phnext,below=0.7cm of b,text width=7cm] (d)
+      {\textbf{14--16: Prove and improve}\\Measure OCR errors, retrieval coverage, and supported answers};
+    \draw[flow] (c.south)|-(d.east);
+    \draw[flow,dashed] (d.west)-|(a.south);
+  \end{tikzpicture}
+  \phbottom{OCR makes pixels readable; RAG supplies relevant evidence to the LLM.}
+    {Blue/teal = existing components; orange = proposed hardening or evaluation. New slides distinguish current code from the next work.}
+\end{frame}
+
+\begin{frame}{Step 1 --- Accept a File and Record Its Identity}
+  \phtop{01 / intake}{Keep ingestion repeatable and traceable from the first byte}
+  \begin{columns}[c]
+    \begin{column}{0.64\textwidth}\centering
+      \begin{tikzpicture}[node distance=0.55cm]
+        \node[phbox] (f) {\textbf{Authorized file}\\PDF, text, photo};
+        \node[phbox,right=of f] (h) {\textbf{SHA-256}\\Content fingerprint};
+        \node[phdata,below=0.6cm of h] (m) {\textbf{Provenance}\\Name, path, type, hash};
+        \draw[flow] (f)--(h); \draw[flow] (h)--(m);
+        \node[phlabel,left=0.3cm of m,text width=2.6cm] {Same file bytes\\$\Rightarrow$ same identity};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.34\textwidth}\small
+      \textbf{What we do}\par
+      Accept supported formats, compute the hash, and attach the source to every future chunk.\par\medskip
+      \textbf{Check}\par
+      Re-ingest unchanged content: the stored chunk count should stay constant.\par\medskip
+      \textbf{Next}\par
+      Reject unreadable files before indexing.
+    \end{column}
+  \end{columns}
+  \phbottom{A source identity makes duplicate handling and later citations possible.}
+    {Implemented in memory/ingest.py; SHA-256 identity covered in tests/test\_m2\_rag.py. UI currently emits upload events; persistent ingestion wiring needs verification.}
+\end{frame}
+
+\begin{frame}{Step 2 --- Route by Page Content, Not Just File Extension}
+  \phtop{02 / extraction route}{Use native text where available and OCR where necessary}
+  \centering
+  \begin{tikzpicture}[node distance=0.55cm and 1.3cm]
+    \node[phbox] (in) {\textbf{Document / page}};
+    \node[phbox,below left=of in] (native) {\textbf{Native text}\\PDF text layer, DOCX,\\TXT, Markdown};
+    \node[phnext,below right=of in] (scan) {\textbf{Pixels only}\\Photo or rendered\\scanned PDF page};
+    \node[phdata,below=1.9cm of in] (out) {\textbf{Page text + source}\\Same downstream format};
+    \draw[flow] (in)--(native); \draw[flow] (in)--(scan);
+    \draw[flow] (native)--(out); \draw[flow] (scan)--node[right,font=\scriptsize]{OCR}(out);
+  \end{tikzpicture}
+  \phbottom{Native extraction avoids unnecessary recognition errors; scanned pages still need a route.}
+    {Current memory/ingest.py extracts native PDF text and OCRs image files. Empty PDF pages are skipped: page rendering + OCR fallback is proposed work.}
+\end{frame}
+
+\begin{frame}{Step 3 --- Prepare the Image Before Recognition}
+  \phtop{03 / OCR preparation}{Make characters easier to separate from the background}
+  \centering
+  \begin{tikzpicture}[node distance=0.48cm]
+    \node[phnext,text width=2cm] (a) {\textbf{Crop / orient}\\Remove borders;\\correct rotation};
+    \node[phnext,text width=2cm,right=of a] (b) {\textbf{Deskew}\\Align text lines\\horizontally};
+    \node[phnext,text width=2cm,right=of b] (c) {\textbf{Normalize}\\Contrast, grayscale,\\careful denoising};
+    \node[phnext,text width=2cm,right=of c] (d) {\textbf{Compare}\\Keep raw and\\prepared versions};
+    \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d);
+    \foreach \y in {0,0.18,0.36} {
+      \draw[gray,thick] (-0.8,-2.2+\y)--(0.8,-2+\y);
+      \draw[teal!70!black,thick] (2,-2.1+\y)--(3.6,-2.1+\y);
+    }
+    \draw[flow] (1,-1.9)--(1.8,-1.9);
+    \node[phlabel] at (5.9,-1.95) {Schematic: tilted lines $\to$ aligned lines\\No before/after accuracy measured yet};
+  \end{tikzpicture}
+  \phbottom{Measure whether preparation reduces CER; aggressive filtering can erase strokes.}
+    {Proposed: deskew/denoise flags exist in configs/models.yaml but are not applied by the OCR wrappers. Reference: \href{https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html}{Tesseract image-quality guide}.}
+\end{frame}
+
+\begin{frame}{Step 4 --- Recognize English and French Text Locally}
+  \phtop{04 / OCR recognition}{Convert an image into text without losing its source}
+  \begin{columns}[c]
+    \begin{column}{0.63\textwidth}\centering
+      \begin{tikzpicture}[node distance=0.5cm]
+        \node[phbox] (a) {\textbf{Image page}\\Printed or handwritten};
+        \node[phbox,right=of a] (b) {\textbf{Tesseract}\\\texttt{eng+fra}};
+        \node[phdata,below=0.55cm of b,text width=4.7cm] (c)
+          {\textbf{Recognized text}\\``Reunion projet jeudi a 14h''\\+ source and page metadata};
+        \draw[flow] (a)--(b); \draw[flow] (b)--(c);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.34\textwidth}\small
+      \textbf{Why Tesseract first?}\par
+      Existing local dependency; English and French are already configured.\par\medskip
+      \textbf{What we must prove}\par
+      Printed scans and handwriting need separate scores.\par\medskip
+      \textbf{Alternative to test}\par
+      Optional vision-model fallback for difficult handwriting, after comparison.
+    \end{column}
+  \end{columns}
+  \phbottom{Start with the integrated engine; choose handwriting support using real image results.}
+    {memory/ingest.py and src/rag/ocr\_processor.py call image\_to\_string. The configured VLM fallback is not invoked. Example text is illustrative.}
+\end{frame}
+
+\begin{frame}{Step 5 --- Stop Bad OCR Before It Becomes Memory}
+  \phtop{05 / quality gate}{Route uncertain extraction to review instead of silently trusting it}
+  \centering
+  \begin{tikzpicture}[node distance=0.55cm and 1.25cm]
+    \node[phdata] (t) {\textbf{OCR output}\\Text + image reference};
+    \node[phnext,right=of t] (g) {\textbf{Quality checks}\\Empty? Corrupted?\\Critical fields unclear?};
+    \node[phdata,below left=of g] (pass) {\textbf{Accept}\\Continue to cleaning};
+    \node[phnext,below right=of g] (review) {\textbf{Review / retry}\\Re-scan, correct, or\\compare fallback};
+    \draw[flow] (t)--(g); \draw[flow] (g)--node[left,font=\scriptsize]{usable}(pass);
+    \draw[flow] (g)--node[right,font=\scriptsize]{uncertain}(review);
+  \end{tikzpicture}
+  \phbottom{An incorrectly read time or number can produce a confidently wrong answer later.}
+    {Proposed gate: capture word confidence with image\_to\_data and calibrate on labeled scans. Current memory ingestion can index an OCR error-message fallback; exclude that from knowledge.}
+\end{frame}
+
+\begin{frame}{Step 6 --- Normalize Text While Preserving Its Meaning}
+  \phtop{06 / cleaning}{Produce consistent text without rewriting facts}
+  \centering
+  \begin{tikzpicture}[node distance=0.7cm]
+    \node[phbox,text width=3.7cm,minimum height=1.8cm] (raw)
+      {\textbf{Extracted page}\\Repeated spaces, CRLF,\\extra blank lines\\``jeudi\quad a\quad 14h''};
+    \node[phdata,text width=3.7cm,minimum height=1.8cm,right=of raw] (clean)
+      {\textbf{Normalized page}\\Consistent newlines/spaces;\\paragraphs retained\\``jeudi a 14h''};
+    \draw[flow] (raw)--(clean);
+    \node[phlabel,below=0.5cm of raw,text width=3.7cm] {Keep raw text + original image for review\\(proposed audit record)};
+    \node[phlabel,below=0.5cm of clean,text width=3.7cm] {Keep names, numbers, punctuation, accents\\Do not guess a missing fact};
+  \end{tikzpicture}
+  \phbottom{Whitespace cleanup improves consistency; factual corrections need evidence or review.}
+    {clean\_text in memory/chunking.py normalizes whitespace. It does not correct OCR mistakes or reconstruct complex PDF reading order.}
+\end{frame}
+
+\begin{frame}{Step 7 --- Split Pages into Retrievable Chunks}
+  \phtop{07 / chunking}{Keep enough context for a fact while keeping retrieval focused}
+  \begin{columns}[c]
+    \begin{column}{0.64\textwidth}\centering
+      \begin{tikzpicture}[x=0.011cm,y=1cm]
+        \draw[fill=gray!12,draw=gray] (0,1.2) rectangle (620,1.7);
+        \node[font=\scriptsize] at (310,1.45) {One page of normalized text};
+        \draw[fill=blue!18,draw=blue] (0,0.2) rectangle (512,0.7);
+        \draw[fill=teal!18,draw=teal] (448,-0.6) rectangle (620,-0.1);
+        \draw[fill=orange!40,draw=orange] (448,0.2) rectangle (512,0.7);
+        \draw[dashed,orange] (448,0.2)--(448,-0.6);
+        \draw[dashed,orange] (512,0.2)--(512,-0.6);
+        \node[font=\scriptsize] at (220,0.45) {Chunk A: up to 512 characters};
+        \node[font=\scriptsize] at (350,-1) {Illustrative overlap: 64 characters};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.34\textwidth}\small
+      \textbf{Current settings}\par
+      512 characters; 64 overlap. These are characters, not tokens.\par\medskip
+      \textbf{Next comparison}\par
+      Test 256 / 512 / 1,024 characters with fixed queries; compare Hit@k and answer support.
+    \end{column}
+  \end{columns}
+  \phbottom{Small chunks isolate topics; larger chunks preserve context. Validate the tradeoff.}
+    {memory/chunking.py prefers paragraphs then sentences; overlap applies to long-sentence slicing, not every boundary. The src/rag splitter applies recursive overlap. Diagram shows intended overlap.}
+\end{frame}
+
+\begin{frame}{Step 8 --- Embed Each Chunk as a Search Vector}
+  \phtop{08 / embeddings}{Place similar meanings near one another in vector space}
+  \begin{columns}[c]
+    \begin{column}{0.6\textwidth}\centering
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \draw[->,gray] (0,0)--(6,0); \draw[->,gray] (0,0)--(0,2.8);
+        \fill[blue] (1.1,1.8) circle (3pt) node[above right,font=\scriptsize]{``meeting Thursday''};
+        \fill[teal!80!black] (1.9,1.35) circle (3pt) node[below,font=\scriptsize]{related note};
+        \fill[orange!90!black] (4.9,.65) circle (3pt) node[above,font=\scriptsize]{GPU budget};
+        \draw[dashed,blue] (1.1,1.8)--(1.9,1.35);
+        \node[phlabel] at (3,-.5) {Conceptual 2-D view; actual vectors have 384 dimensions};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.37\textwidth}\small
+      \textbf{Configured model}\par
+      \texttt{all-MiniLM-L6-v2}, normalized 384-D vectors, CPU.\par\medskip
+      \textbf{Why CPU?}\par
+      Reserve GPU memory for local generation.\par\medskip
+      \textbf{Validate language coverage}\par
+      Compare English/French retrieval separately before selecting a multilingual alternative.
+    \end{column}
+  \end{columns}
+  \phbottom{Semantic retrieval can match related wording even when exact words differ.}
+    {configs/models.yaml; memory/store.py. \href{https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2}{Official model card}: 384-D sentence/paragraph vectors. No comparative model benchmark exists here.}
+\end{frame}
+
+\begin{frame}{Step 9 --- Store Vectors Together with Their Evidence}
+  \phtop{09 / indexing}{Persist text, vectors, and citations as one retrievable record}
+  \centering
+  \begin{tikzpicture}[node distance=0.65cm]
+    \node[phbox,text width=3.3cm] (r) {\textbf{Chunk record}\\ID: hash::p1::c0\\Text + vector + metadata};
+    \node[datastore,fill=teal!12,right=of r,minimum width=2.8cm,minimum height=1.6cm] (db) {\textbf{ChromaDB}\\knowledge collection\\cosine space};
+    \node[phdata,text width=3.3cm,below=0.6cm of r] (c) {\textbf{Citation fields}\\Source, page, chunk ID\\Extraction engine};
+    \draw[flow] (r)--node[above,font=\scriptsize]{upsert}(db);
+    \draw[flow] (c.east)-|(db.south);
+    \node[phlabel,below=0.7cm of db,text width=3cm] {Same ID $\Rightarrow$ update record\\New content $\Rightarrow$ new hash};
+  \end{tikzpicture}
+  \phbottom{Retrieval must return a verifiable source, not an unexplained similarity score.}
+    {memory/store.py uses a persistent Chroma client and hash-based IDs. Next: delete superseded chunks on file replacement; repeat ingestion alone does not remove old versions.}
+\end{frame}
+
+\begin{frame}{Architecture Checkpoint --- Connect the Two Existing Paths}
+  \phtop{Integration / before querying}{Make folder ingestion and agent retrieval use the same knowledge}
+  \centering
+  \begin{tikzpicture}[node distance=0.3cm and 0.65cm,phbox/.append style={font=\scriptsize,minimum height=0.8cm}]
+    \node[phbox,text width=3.6cm] (w) {\textbf{Folder watcher: src/rag}\\LangChain documents; path IDs};
+    \node[phbox,text width=3.6cm,right=of w] (m) {\textbf{Agent/evaluation: memory}\\Page-aware chunks; hash IDs};
+    \node[phdata,below=of w,text width=3.6cm] (http) {\textbf{Chroma HTTP service}\\Dense similarity search};
+    \node[phdata,below=of m,text width=3.6cm] (local) {\textbf{Chroma persistent client}\\Dense + lexical re-ranking};
+    \node[phnext,below=0.35cm of http,xshift=2.1cm,text width=6.7cm] (next)
+      {\textbf{Next: one ingestion / retrieval contract}\\Same collection, embedding version, metadata, and IDs};
+    \draw[flow] (w)--(http); \draw[flow] (m)--(local);
+    \draw[flow,dashed] (http)--(next); \draw[flow,dashed] (local)--(next);
+  \end{tikzpicture}
+  \phbottom{Prove a newly dropped file is visible to the Researcher before claiming an integrated pipeline.}
+    {Source comparison: src/rag/vectorstore.py versus memory/store.py. Acceptance test to add: drop file $\to$ ingest $\to$ query $\to$ correct file/page citation.}
+\end{frame}
+
+\begin{frame}{Step 10 --- Retrieve Candidate Evidence for a Question}
+  \phtop{10 / dense retrieval}{Encode the question using the same model as the documents}
+  \centering
+  \begin{tikzpicture}[node distance=0.6cm]
+    \node[phbox] (q) {\textbf{User question}\\``When is the\\project meeting?''};
+    \node[phbox,right=of q] (e) {\textbf{Query embedding}\\Same encoder and\\normalization};
+    \node[phdata,right=of e] (d) {\textbf{Vector search}\\Retrieve up to $2k$\\candidate chunks};
+    \draw[flow] (q)--(e); \draw[flow] (e)--(d);
+    \node[phlabel,below=0.55cm of e,text width=8cm]
+      {$\displaystyle \operatorname{cos}(q,d)=\frac{q\cdot d}{\lVert q\rVert\lVert d\rVert}$\\[0.15cm]
+       Similar direction means a potentially relevant meaning; it does not prove factual support.};
+  \end{tikzpicture}
+  \phbottom{Search a small evidence set at question time instead of passing every document to the LLM.}
+    {memory/store.py: k=5 by default; retrieves min(2k, collection size). Existing benchmark stores 18 chunks; corpus-scale performance still needs evaluation.}
+\end{frame}
+
+\begin{frame}{Step 11 --- Re-rank with Meaning and Exact Word Matches}
+  \phtop{11 / hybrid ranking}{Combine semantic similarity with lexical evidence}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}\centering
+      \begin{tikzpicture}[node distance=0.55cm]
+        \node[phbox] (d) {\textbf{Dense similarity}\\$s_d=\max(0,1-\text{distance})$};
+        \node[phdata,below=of d] (l) {\textbf{Query-word coverage}\\$s_l=|Q\cap D|/|Q|$};
+        \node[phbox,right=0.55cm of d,yshift=-0.8cm] (f) {\textbf{Final score}\\$0.7s_d+0.3s_l$\\Sort; keep top $k$};
+        \draw[flow] (d)--(f); \draw[flow] (l)--(f);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.4\textwidth}\small
+      \textbf{Worked example (illustrative)}\par
+      A: $s_d=.80$, $s_l=.50$\\
+      Score $=.71$\par\medskip
+      B: $s_d=.75$, $s_l=1.00$\\
+      Score $=.825$; B ranks first.\par\medskip
+      Exact project names and numbers can change the ordering.
+    \end{column}
+  \end{columns}
+  \phbottom{Test dense-only versus hybrid to establish whether lexical re-ranking actually helps.}
+    {Implemented in memory/store.py: set overlap, not full BM25. Weights 0.7/0.3 are current defaults, not proven optimal; only dense candidates can be re-ranked.}
+\end{frame}
+
+\begin{frame}{Step 12 --- Build a Prompt from Relevant Evidence}
+  \phtop{12 / context assembly}{Separate instructions, question, and retrieved document data}
+  \centering
+  \begin{tikzpicture}[node distance=0.25cm]
+    \node[phbox,text width=10.4cm,minimum height=0.7cm] (rules)
+      {\textbf{Instruction:} answer from evidence; cite sources; admit missing support};
+    \node[phdata,text width=10.4cm,below=of rules,minimum height=1.1cm] (docs)
+      {\textbf{Document data:} source=meeting.png, page=1\\
+       \texttt{<document> Reunion projet jeudi a 14h </document>}};
+    \node[phbox,text width=10.4cm,below=of docs,minimum height=0.7cm] (q)
+      {\textbf{User question:} When is the project meeting?};
+  \end{tikzpicture}
+  \phbottom{A source tag supports citation; clear data boundaries instruct the model how to treat retrieved text.}
+    {build\_rag\_prompt exists in memory/store.py; it currently inserts snippets capped at 200 characters. Next: use relevant full passages within a token budget and verify the live generation path.}
+\end{frame}
+
+\begin{frame}{Step 13 --- Generate, Cite, and Check the Answer}
+  \phtop{13 / grounded generation}{Require support for each factual claim before presenting it}
+  \centering
+  \begin{tikzpicture}[node distance=0.55cm]
+    \node[phbox] (llm) {\textbf{Local LLM}\\Question + retrieved\\context};
+    \node[phnext,right=of llm] (check) {\textbf{Support check}\\Does the cited passage\\support the claim?};
+    \node[phdata,right=of check] (ans) {\textbf{Answer + source}\\Thursday at 14:00\\{\scriptsize [meeting.png, p.1]}};
+    \node[phnext,below=0.65cm of check,text width=5cm] (no)
+      {\textbf{Insufficient evidence}\\``I could not find this in your notes.''};
+    \draw[flow] (llm)--(check); \draw[flow] (check)--node[above,font=\scriptsize]{supported}(ans);
+    \draw[flow] (check)--node[right,font=\scriptsize]{unsupported}(no);
+  \end{tikzpicture}
+  \phbottom{Finding the right document is only useful if the final answer preserves its facts.}
+    {Illustrative output. Current prompt requests citations and abstention; a dedicated claim-support check is proposed. Prompt fencing is guidance, not a guarantee against injection.}
+\end{frame}
+
+\begin{frame}{Step 14 --- Validate OCR on Actual Images}
+  \phtop{14 / OCR evaluation}{Use human transcriptions as ground truth for engine outputs}
+  \begin{columns}[c]
+    \begin{column}{0.61\textwidth}\centering
+      \begin{tikzpicture}[node distance=0.55cm]
+        \node[phnext] (im) {\textbf{Held-out images}\\Print / handwriting\\Clean / noisy; EN / FR};
+        \node[phnext,right=of im] (ocr) {\textbf{Real OCR call}\\Raw vs prepared\\Tesseract vs fallback};
+        \node[phdata,below=0.65cm of ocr,text width=4.8cm] (cer)
+          {$\displaystyle \mathrm{CER}=\frac{S+D+I}{N_{\mathrm{reference\ characters}}}$\\
+           Substitutions + deletions + insertions};
+        \draw[flow] (im)--(ocr); \draw[flow] (ocr)--(cer);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.36\textwidth}\small
+      \textbf{Current artifact}\par
+      10 simulated text hypotheses; 0\% CER. The evaluator does not read images or call Tesseract.\par\medskip
+      \textbf{Proposed gate}\par
+      Mean CER below 10\% on real images; report each subgroup, word errors, and time/page.
+    \end{column}
+  \end{columns}
+  \phbottom{The current synthetic score checks a metric calculation; real scans must establish OCR quality.}
+    {results/ocr\_eval.json and run\_ocr\_eval in eval/run\_eval.py. Set thresholds before evaluation; preserve failed cases and critical-field errors.}
+\end{frame}
+
+\begin{frame}{Step 15 --- Measure Whether Retrieval Finds the Source}
+  \phtop{15 / retrieval evaluation}{Choose the context size using observed source coverage}
+  \begin{columns}[c]
+    \begin{column}{0.6\textwidth}\centering
+      \begin{tikzpicture}[x=0.064cm,y=0.85cm]
+        \foreach \x in {0,25,50,75,100} {
+          \draw[gray!25] (\x,0)--(\x,3.3);
+          \node[font=\tiny,below] at (\x,0) {\x\%};
+        }
+        \foreach \y/\v/\lab/\cnt in {2.7/83.33/{Hit@1}/{25/30},1.7/96.67/{Hit@3}/{29/30},0.7/100/{Hit@5}/{30/30}} {
+          \fill[blue!65] (0,\y-.22) rectangle (\v,\y+.22);
+          \node[font=\scriptsize,anchor=east] at (-2,\y) {\lab};
+          \node[font=\scriptsize,white,anchor=east] at (\v-2,\y) {\cnt};
+        }
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.37\textwidth}\small
+      $\mathrm{Hit@k}=\frac{\text{queries with expected source in top }k}{\text{all queries}}$\par\medskip
+      \textbf{Observed tradeoff}\par
+      Moving from 1 to 3 finds the expected source for 4 more questions.\par\medskip
+      Moving from 3 to 5 adds 1 more; it also adds context to inspect.
+    \end{column}
+  \end{columns}
+  \phbottom{Top-5 is a defensible starting point on this corpus; compare answer quality before reducing it.}
+    {results/rag\_eval.json: 30 bilingual questions, 18 stored chunks. Source-level hits do not establish page-level relevance, complete evidence, or unseen-query generalization.}
+\end{frame}
+
+\begin{frame}{Step 16 --- Check Support and Latency Separately}
+  \phtop{16 / answer evaluation}{Identify the remaining gap after successful retrieval}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}\centering
+      \begin{tikzpicture}[x=0.062cm,y=1cm]
+        \fill[teal!65] (0,1.8) rectangle (100,2.3);
+        \node[font=\scriptsize,white] at (50,2.05) {Expected source found: 30/30};
+        \fill[orange!75] (0,.75) rectangle (60,1.25);
+        \node[font=\scriptsize] at (30,1) {Overlap proxy: 18/30};
+        \draw[dashed,red,thick] (75,.5)--(75,1.5);
+        \node[font=\scriptsize,anchor=north] at (75,.45) {75\% evaluator target};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.39\textwidth}\small
+      \textbf{Recorded retrieval times}\par
+      Mean: \textbf{9.98 ms}\\p95: \textbf{12.06 ms}\par\medskip
+      \textbf{What 60\% means}\par
+      At least 40\% of selected gold-answer words occur in retrieved full text.\par\medskip
+      It does not score a generated answer; no LLM is called in this RAG evaluation.
+    \end{column}
+  \end{columns}
+  \phbottom{Next measure supported claims, citation correctness, and abstention on actual generated answers.}
+    {Raw results/rag\_eval.json is the snapshot used here; older summary slides report other latency values. The 60\% proxy is below the evaluator's 75\% target; it excludes OCR and generation time.}
+\end{frame}
+
+\begin{frame}{Phase 2 --- Prove the Choices with Controlled Comparisons}
+  \phtop{Decision plan}{Change one component at a time on the same held-out examples}
+  \centering\scriptsize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{p{3cm}p{4.7cm}p{5.2cm}}
+    \rowcolor{blue!12}\textbf{Choice to justify} & \textbf{Comparison to run} & \textbf{Decision evidence} \\
+    OCR preparation & Raw vs crop/deskew/normalize & CER by image type; critical numbers preserved \\
+    OCR engine & Tesseract vs optional VLM on hard scans & CER, time/page, peak memory, review rate \\
+    Chunk boundaries & 256 / 512 / 1,024 characters & Hit@k, supported claims, context tokens \\
+    Embedding model & Current encoder vs multilingual candidate & English/French Hit@k; RAM and query time \\
+    Retrieval ranking & Dense-only vs current 0.7/0.3 hybrid & Hit@1/3/5; p95; exact-name queries \\
+    Prompt evidence & 200-character snippets vs budgeted passages & Claim support, citation accuracy, abstention \\
+  \end{tabular}
+  \phbottom{Keep the simplest setup that meets quality and local resource requirements.}
+    {Proposed experiments, not completed results. Freeze documents/questions, record model versions and hardware, report failures, and keep tuning data separate from held-out tests.}
+\end{frame}
+
+\begin{frame}{Phase 2 --- Follow One Note from Photo to Cited Answer}
+  \phtop{Worked example}{Trace the same information through every transformation}
+  \centering
+  \begin{tikzpicture}[node distance=0.55cm and 0.55cm]
+    \node[phbox] (a) {\textbf{1. Capture}\\meeting.png\\Page 1: photo of note};
+    \node[phbox,right=of a] (b) {\textbf{2. Read + check}\\``Reunion projet\\jeudi a 14h''};
+    \node[phdata,right=of b] (c) {\textbf{3. Index}\\Chunk + 384-D vector\\+ source, page, hash};
+    \node[phdata,below=0.65cm of c] (d) {\textbf{4. Retrieve}\\``When is the meeting?''\\Find and rank note};
+    \node[phbox,left=of d] (e) {\textbf{5. Ground}\\Only supported text\\enters answer context};
+    \node[phdata,left=of e] (f) {\textbf{6. Answer}\\Thursday at 14:00\\{\scriptsize [meeting.png, p.1]}};
+    \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d);
+    \draw[flow] (d)--(e); \draw[flow] (e)--(f);
+  \end{tikzpicture}
+  \phbottom{Do not invent a calendar date when the note only says ``Thursday.''}
+    {Illustrative scenario, not a recorded successful run. Final acceptance: repeat with a real photo, inspect transcription, verify retrieval and citation, and test an unanswerable question.}
+\end{frame}
+
+\begin{frame}{Phase 2 --- Concrete Work Remaining and Exit Criteria}
+  \phtop{Delivery checklist}{Turn implemented pieces into a demonstrably grounded document pipeline}
+  \centering
+  \begin{tikzpicture}[node distance=0.55cm]
+    \node[phnext,text width=3.5cm] (a) {\textbf{Connect}\par\smallskip
+      Wire uploads/watcher to shared storage.\\Unify IDs, metadata, and query path.};
+    \node[phnext,text width=3.5cm,right=of a] (b) {\textbf{Harden}\par\smallskip
+      Add scanned-PDF OCR and review.\\Handle errors and stale file versions.};
+    \node[phnext,text width=3.5cm,right=of b] (c) {\textbf{Validate}\par\smallskip
+      Real-image CER; held-out QA.\\Citations, abstention, total latency.};
+    \draw[flow] (a)--(b); \draw[flow] (b)--(c);
+  \end{tikzpicture}
+  \vspace{0.3cm}
+  \begin{block}{Proposed Phase 2 exit criteria}
+    \small A real uploaded/scanned note becomes searchable with a correct source/page;
+    unchanged re-ingestion adds no duplicates; failed OCR stays out of knowledge;
+    real-image mean CER $<10\%$; held-out Hit@5 $\ge80\%$.
+    Report generated-answer support, correct citations, and abstention separately.
+  \end{block}
+  \phbottom{Phase 3 receives traceable evidence only after the full file-to-answer path is verified.}
+    {Existing code and raw artifacts support the baseline, while integration checks and proposed gates define the next work. No new benchmark run is claimed in this presentation addition.}
+\end{frame}
+
 \section{Validation and Results}
 
 \begin{frame}{Results}
