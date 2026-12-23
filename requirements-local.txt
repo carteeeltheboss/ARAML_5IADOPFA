@@ -1,0 +1,9 @@
+streamlit>=1.69,<2
+requests>=2.31,<3
+pydantic>=2.7,<3
+PyYAML>=6,<7
+chromadb>=1,<2
+# Chroma's MiniLM wrapper requires Tokenizer.enable_truncation.
+tokenizers>=0.13.2,<1
+pymupdf>=1.24,<2
+python-docx>=1.1,<2

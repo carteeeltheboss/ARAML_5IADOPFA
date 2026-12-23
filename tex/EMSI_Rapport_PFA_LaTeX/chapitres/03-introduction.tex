@@ -1,0 +1,29 @@
+\chapitrelibre{Introduction Générale}
+\begin{sectionslibres}{intro}
+\section{Contexte et cadre général}
+Un étudiant peut conserver des informations dans des PDF, des fiches de cours, des documents Word ou des photographies de notes. Ces formats se prêtent mal à une recherche unique. Une photo doit être transcrite avant que son contenu devienne interrogeable. Dans un dossier dense, un résultat utile doit de plus indiquer le fichier et la page à consulter. Un modèle de langage seul peut produire une réponse plausible tout en ignorant le document qui contient le fait pertinent.
+
+Le projet de fin d'année réalisé à l'EMSI prend ce problème comme point de départ. Il associe un modèle servi sur un poste Windows, un index documentaire, un ensemble d'outils de travail et un mécanisme de retour utilisateur. Le README, la présentation et le rapport d'évaluation du dépôt fixent le périmètre documenté \cite{repo}. La démonstration retient une configuration locale avec un modèle quantifié et deux services accessibles sur la boucle locale.
+
+\section{Problématique}
+\textbf{Question de recherche centrale}
+\begin{encadre}
+Comment concevoir, sur un ordinateur portable, un assistant qui répond à partir de documents personnels vérifiables, exécute des actions limitées à un espace de travail et valorise les retours de l'utilisateur ?
+\end{encadre}
+Cette question implique trois problèmes différents. La recherche doit retrouver le bon passage dans des sources hétérogènes. L'exécution doit distinguer une demande de renseignement d'une demande qui modifie un fichier. L'adaptation doit conserver le lien entre une réponse, l'avis de l'utilisateur et la décision de routage correspondante. La validation examine ces mécanismes séparément avant de les réunir dans un scénario complet.
+
+\section{Objectifs du travail}
+\begin{itemize}
+  \item Mettre en service une interface locale de conversation et de recherche documentaire dans la configuration Windows vérifiée.
+  \item Extraire et indexer les documents avec une provenance exploitable, y compris la page des PDF numérisés.
+  \item Exécuter des tâches explicites avec des outils de fichiers et de notes, puis rendre le résultat observable.
+  \item Enregistrer évaluations et corrections, exploiter les évaluations pour le routage et exporter les corrections pour une expérimentation ultérieure.
+  \item Mesurer la qualité de récupération et d'OCR sur les jeux disponibles et vérifier la conservation des données après redémarrage.
+\end{itemize}
+
+\section{Démarche adoptée}
+Le développement a procédé par intégrations successives. La première étape ouvre un dialogue avec le modèle local. La deuxième relie l'extraction à l'index et à la présentation des sources. La troisième relie les tâches aux outils et les retours à la base de données. La dernière rejoue, dans un processus neuf, des opérations dont l'état dépend d'une session précédente. Le rapport sépare les mesures du prototype courant des expériences historiques et des simulations.
+
+\section{Structure du rapport}
+Le chapitre~\ref{chap:litterature} présente les approches de génération avec récupération, d'OCR, d'orchestration et d'apprentissage à partir de préférences. Le chapitre~\ref{chap:methodologie} expose l'environnement, les flux, les données et la gestion de projet. Le chapitre~\ref{chap:resultats} décrit les fonctionnalités et les essais. Le chapitre~\ref{chap:discussion} interprète les résultats et propose les validations restantes. Les annexes présentent le cahier des charges fonctionnel, un extrait technique, les modèles de conception et une synthèse des décisions documentées.
+\end{sectionslibres}

@@ -1,0 +1,176 @@
+% ============================================================
+%  emsi-pfa.sty : mise en page du rapport de PFA (EMSI)
+%  En principe, vous n'avez pas besoin de modifier ce fichier.
+% ============================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{emsi-pfa}[2026/12/22 Rapport PFA EMSI]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[scaled=0.95]{helvet}
+\RequirePackage{courier}
+\renewcommand{\familydefault}{\sfdefault}
+\RequirePackage{microtype}
+\RequirePackage[a4paper,margin=2.5cm,headheight=15pt]{geometry}
+\RequirePackage[english,french]{babel}
+\frenchsetup{StandardLists=true,SmallCapsFigTabCaptions=false}
+\RequirePackage{csquotes}
+\RequirePackage{graphicx,xcolor,float,array,colortbl,tabularx,enumitem,needspace}
+\RequirePackage{caption,subcaption}
+\RequirePackage{titlesec,titletoc,fancyhdr,listings}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage[backend=biber,style=ieee,sorting=none,defernumbers=true]{biblatex}
+\RequirePackage[hidelinks]{hyperref}
+
+\definecolor{emsibleu}{HTML}{1A3A6B}
+\colorlet{emsibleuclair}{emsibleu!55}
+\colorlet{grisfilet}{black!30}
+\colorlet{gristexte}{black!62}
+\colorlet{grisfond}{black!3}
+\colorlet{jaune}{yellow!30}
+\graphicspath{{figures/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=2.2em}
+\setlist[itemize]{label=\textbullet}
+\renewcommand{\arraystretch}{1.3}
+
+% ---------- Interrupteurs (reglables dans config.tex) ----------
+\newif\ifsurlignage  \surlignagetrue   % passages surlignes en jaune
+\newif\ifconsignes   \consignestrue    % consignes de redaction en italique
+
+% ---------- Textes a completer ----------
+% \champ{...}   : champ court a remplacer, affiche [ ... ]
+% \guide{...}   : consigne de redaction (masquee avec \consignesfalse)
+\newcommand{\champ}[1]{\textit{[~#1~]}}
+\newcommand{\guide}[1]{\ifconsignes
+  \begin{list}{}{\leftmargin=1.2em\rightmargin=0pt\topsep=2pt\partopsep=0pt}\item\relax
+  \itshape [~#1~]\end{list}\fi}
+
+% Encadre avec filet bleu a gauche (objectif, transition...)
+\newtcolorbox{encadre}{blanker,breakable,left=8pt,before skip=8pt,after skip=8pt,
+  borderline west={1.5pt}{0pt}{emsibleu},fontupper=\itshape}
+
+% Surlignage : bloc (environnement) et texte court (commande)
+\newtcolorbox{blocjaune}{enhanced,breakable,frame hidden,sharp corners,colback=jaune,
+  boxrule=0pt,boxsep=0pt,left=6pt,right=6pt,top=6pt,bottom=6pt,
+  enlarge left by=-6pt,enlarge right by=-6pt,width=\linewidth+12pt,
+  before skip=8pt,after skip=8pt,parbox=false}
+\newenvironment{surligne}{\ifsurlignage\begin{blocjaune}\fi}{\ifsurlignage\end{blocjaune}\fi}
+\newcommand{\surl}[1]{\ifsurlignage{\setlength{\fboxsep}{1.5pt}\colorbox{jaune}{#1}}\else#1\fi}
+
+% ---------- Emplacements d'images ----------
+% \cadreimage[largeur][hauteur du cadre]{fichier}{consigne}
+%   Si figures/<fichier>.pdf/.png/.jpg/.jpeg existe : l'image est inseree.
+%   Sinon : un cadre en pointilles indique quoi deposer, et ou.
+\NewDocumentCommand{\cadreimage}{O{0.85\linewidth} O{5.5cm} m m}{%
+  \IfFileExists{figures/#3.pdf}{\insereimage{#1}{#3.pdf}}{%
+  \IfFileExists{figures/#3.png}{\insereimage{#1}{#3.png}}{%
+  \IfFileExists{figures/#3.jpg}{\insereimage{#1}{#3.jpg}}{%
+  \IfFileExists{figures/#3.jpeg}{\insereimage{#1}{#3.jpeg}}{%
+    \cadrevide{#1}{#2}{#3}{#4}}}}}}
+\newcommand{\insereimage}[2]{%
+  \includegraphics[width=#1,height=0.75\textheight,keepaspectratio]{#2}}
+\newcommand{\cadrevide}[4]{%
+  \begin{tcolorbox}[enhanced,width=#1,height=#2,valign=center,halign=center,
+    sharp corners,colback=grisfond,frame hidden,boxrule=0pt,before=,after=,
+    borderline={0.8pt}{0pt}{emsibleuclair,dashed}]
+    \begin{tikzpicture}[emsibleuclair,line width=0.8pt]
+      \draw[rounded corners=1.5pt] (0,0) rectangle (1.3,0.95);
+      \draw (0.98,0.68) circle (0.11);
+      \draw (0.08,0.12) -- (0.45,0.6) -- (0.72,0.28) -- (0.88,0.44) -- (1.22,0.12);
+    \end{tikzpicture}\par\smallskip
+    {\small\itshape [~#4~]\par}\smallskip
+    {\scriptsize\color{gristexte}Fichier à déposer~: \texttt{\detokenize{figures/#3.png}}\par}
+  \end{tcolorbox}}
+
+% \emplacementfigure[largeur][hauteur du cadre]{fichier}{legende}{label}{consigne}
+\NewDocumentCommand{\emplacementfigure}{O{0.85\linewidth} O{5.5cm} m m m m}{%
+  \begin{figure}[H]\centering
+    \cadreimage[#1][#2]{#3}{#6}
+    \caption{#4}\label{#5}
+  \end{figure}}
+
+% ---------- Legendes ----------
+\addto\captionsfrench{\def\tablename{Tableau}\def\figurename{Figure}}
+\DeclareCaptionLabelSeparator{deuxpoints}{~: }
+\captionsetup{labelsep=deuxpoints,labelfont={bf,sf},font=small,skip=6pt}
+\captionsetup[sub]{labelsep=space,font=footnotesize}
+
+% ---------- Tableaux ----------
+% \begin{tableau}{legende}{label} ... \end{tableau}
+\newenvironment{tableau}[2]{\begin{table}[H]\centering\small\caption{#1}\label{#2}}{\end{table}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ---------- Titres ----------
+\titleformat{\chapter}[display]{\bfseries}
+  {\filleft\normalsize\chaptertitlename\ \thechapter}{4pt}
+  {\centering\fontsize{22}{27}\selectfont}
+\titleformat{name=\chapter,numberless}{\bfseries\centering\fontsize{20}{25}\selectfont}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{-12pt}{22pt}
+\titleformat{\section}{\bfseries\fontsize{13}{16}\selectfont}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\bfseries\fontsize{11}{14}\selectfont}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\bfseries\itshape\normalsize}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt plus 3pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt}{3pt}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+
+% Chapitre non numerote, present dans la table des matieres
+\newcommand{\chapitrelibre}[2][]{%
+  \if\relax\detokenize{#1}\relax\def\titretoc{#2}\else\def\titretoc{#1}\fi
+  \chapter*{#2}\addcontentsline{toc}{chapter}{\titretoc}}
+
+% Sections 1., 2., 3. (introduction et conclusion generales)
+\newenvironment{sectionslibres}[1]{%
+  \setcounter{section}{0}%
+  \renewcommand{\thesection}{\arabic{section}.}%
+  \renewcommand{\theHsection}{#1.\arabic{section}}%
+  \addtocontents{toc}{\protect\setcounter{tocdepth}{0}}}
+  {\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}}
+
+% Section specifique (Gestion de Projet, Entrepreneuriat) inseree dans un
+% chapitre avec sa propre numerotation : \begin{sectionspecifique}{GP}{Titre}
+\newenvironment{sectionspecifique}[2]{%
+  \edef\savesection{\arabic{section}}\edef\savefigure{\arabic{figure}}\edef\savetable{\arabic{table}}%
+  \setcounter{section}{0}\setcounter{figure}{0}\setcounter{table}{0}%
+  \renewcommand{\thesection}{#1.\arabic{section}}\renewcommand{\theHsection}{#1.\arabic{section}}%
+  \renewcommand{\thefigure}{#1.\arabic{figure}}\renewcommand{\theHfigure}{#1.\arabic{figure}}%
+  \renewcommand{\thetable}{#1.\arabic{table}}\renewcommand{\theHtable}{#1.\arabic{table}}%
+  \clearpage\phantomsection\addcontentsline{toc}{chapter}{Section #2}%
+  {\centering\bfseries\fontsize{16}{20}\selectfont\surl{Section #2}\par}%
+  {\color{emsibleu}\hrule height 0.6pt}\medskip}
+  {\setcounter{section}{\savesection}\setcounter{figure}{\savefigure}\setcounter{table}{\savetable}}
+
+% ---------- Table des matieres et listes ----------
+\newcommand{\tocprefix}{Chapitre}
+\titlecontents{chapter}[0pt]{\addvspace{6pt}\bfseries}
+  {\tocprefix\ \thecontentslabel~: }{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{section}[4.8em]{\small}{\contentslabel{3.6em}}{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{figure}[0pt]{\addvspace{3pt}}{Figure \thecontentslabel~: }{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{table}[0pt]{\addvspace{3pt}}{Tableau \thecontentslabel~: }{}{\titlerule*[0.6pc]{.}\contentspage}
+\newcommand{\debutannexes}{\appendix
+  \addtocontents{toc}{\protect\renewcommand{\protect\tocprefix}{Annexe}}}
+
+% ---------- En-tete et pied de page ----------
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize EMSI~~|~~Rapport PFA~~|~~\textit{\titrecourt}}
+\fancyfoot[C]{\footnotesize\color{gristexte}EMSI --- École Marocaine des Sciences de l'Ingénieur}
+\fancyfoot[R]{\footnotesize\thepage}
+\renewcommand{\headrule}{{\color{emsibleu}\hrule height 0.6pt}}
+\renewcommand{\footrule}{{\color{emsibleu}\hrule height 0.6pt}\vskip 4pt}
+\fancypagestyle{plain}{}
+
+% ---------- Bibliographie ----------
+\defbibfilter{articles}{type=article or type=inproceedings}
+
+% ---------- Code source ----------
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,rulecolor=\color{grisfilet},
+  numbers=left,numberstyle=\tiny\color{gristexte},keywordstyle=\color{emsibleu}\bfseries,
+  commentstyle=\color{gristexte},showstringspaces=false,extendedchars=true,inputencoding=utf8,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ç}{{\c c}}1
+           {ù}{{\`u}}1 {û}{{\^u}}1 {î}{{\^i}}1 {ï}{{\"i}}1 {ô}{{\^o}}1 {É}{{\'E}}1 {À}{{\`A}}1}
+\renewcommand{\lstlistingname}{Extrait}
+\endinput

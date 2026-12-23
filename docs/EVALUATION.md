@@ -9,9 +9,17 @@
 
 ---
 
-## 1. Executive Benchmark Scorecard
+## Windows verification, December 2026
 
-All metrics below are empirical measurements exported directly from executed evaluation scripts. Raw data files reside in `results/`.
+- With the live app's ONNX embedding backend and current ranking, the repository's 30 retrieval questions produced Hit@1 of 26/30 and Hit@5 of 30/30. Mean retrieval latency in that run was about 201 ms. Answer grounding in this evaluator is a text-overlap proxy.
+- Tesseract returned zero character errors on two generated reference images, including a handwriting-style font. This verifies the evaluator and does not measure real handwriting accuracy.
+- A separate two-process smoke test checked live Qwen chat, PDF citations, image OCR, abstention, a scoped file action, preference export, and automatic route selection from persisted feedback after restart.
+
+The [local evaluation instructions](../README.md#local-evaluation) reproduce these checks.
+
+## 1. Archived November benchmark scorecard
+
+The tables below preserve the original experiment. The OCR figures use synthetic text, the agent suite calls preselected tools, and the bandit comparison is simulated. DPO loss uses simulated log probabilities, historical win rates are preset values, and VRAM is an estimate. Raw files are in `results/`.
 
 | Subsystem | Metric | Measured Result | Target Gate | Status | Evidence Artifact |
 |---|---|:---:|:---:|:---:|---|

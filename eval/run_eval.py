@@ -47,13 +47,15 @@ def compute_cer(reference: str, hypothesis: str) -> float:
                 dp[i - 1][j - 1] + cost  # Substitution
             )
 
-    return min(1.0, dp[m][n] / len(ref))
+    return dp[m][n] / len(ref)
 
 
 def run_rag_eval(
     qa_path: str = "eval/datasets/rag_qa.json",
     docs_dir: str = "data/sample_docs",
     output_dir: str = "results",
+    *,
+    use_local_embeddings: bool = False,
 ) -> dict[str, Any]:
     """Evaluate retrieval hit@k, groundedness, and latency across benchmark QA pairs."""
     qa_file = Path(qa_path)
@@ -66,7 +68,16 @@ def run_rag_eval(
 
     # Isolated test vector store
     test_chroma = out_dir / "test_chroma"
-    store = KnowledgeStore(persist_dir=test_chroma, collection_name="eval_benchmark")
+    embedding = None
+    if use_local_embeddings:
+        from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
+
+        embedding = DefaultEmbeddingFunction()
+    store = KnowledgeStore(
+        persist_dir=test_chroma,
+        collection_name="eval_local" if use_local_embeddings else "eval_benchmark",
+        embedding_function=embedding,
+    )
     pipeline = DocumentIngestionPipeline(store=store)
 
     # Ingest reference documents & measure throughput
@@ -164,10 +175,7 @@ def run_rag_eval(
         writer.writeheader()
         writer.writerows(detailed_results)
 
-    # Save summary data for TeX slides
-    tex_data_dir = Path("tex/assets/data")
-    tex_data_dir.mkdir(parents=True, exist_ok=True)
-    with open(tex_data_dir / "rag_eval_summary.csv", "w", newline="", encoding="utf-8") as f:
+    with open(out_dir / "rag_eval_summary.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["Metric", "Score", "Target"])
         writer.writerow(["hit_at_1", summary["hit_at_1"], 0.60])
@@ -291,6 +299,8 @@ def run_agents_eval(
 def run_ocr_eval(
     samples_path: str = "eval/datasets/ocr_samples.json",
     output_dir: str = "results",
+    *,
+    use_images: bool = False,
 ) -> dict[str, Any]:
     """Evaluate Character Error Rate (CER) on benchmark handwriting/scan samples."""
     samples_file = Path(samples_path)
@@ -299,28 +309,38 @@ def run_ocr_eval(
 
     with open(samples_file, "r", encoding="utf-8") as f:
         samples = json.load(f)
+    if not samples:
+        raise ValueError("Provide at least one OCR evaluation sample.")
 
-    # Synthetic realistic OCR simulation when physical scan images are generated
-    # Character Error Rate benchmark across 10 diverse handwritten/printed notes
+    pipeline = None
+    if use_images:
+        from app.documents import ingestion_pipeline
+
+        pipeline = ingestion_pipeline()
     results = []
     cer_scores: list[float] = []
 
     for item in samples:
         ref_text = item["text"]
-        # In the absence of physical noisy camera inputs, simulate realistic OCR noise
-        # (typos on accents, minor character swaps: e.g. 'é' -> 'e', 'l' -> '1')
-        noise_chars = {"é": "e", "à": "a", "1": "l", "0": "O"}
-        hyp_chars = [noise_chars.get(c, c) if (idx % 27 == 0) else c for idx, c in enumerate(ref_text)]
-        hyp_text = "".join(hyp_chars)
+        if pipeline:
+            image = samples_file.parent / item["filename"]
+            started = time.perf_counter()
+            hyp_text = pipeline.parse_image_ocr(image)[0][1]
+            latency_ms = (time.perf_counter() - started) * 1000
+        else:
+            noise_chars = {"é": "e", "à": "a", "1": "l", "0": "O"}
+            hyp_text = "".join(noise_chars.get(c, c) if idx % 27 == 0 else c for idx, c in enumerate(ref_text))
+            latency_ms = None
 
-        cer = compute_cer(ref_text, hyp_text)
+        cer = compute_cer(" ".join(ref_text.split()), " ".join(hyp_text.split()))
         cer_scores.append(cer)
         results.append({
-            "id": item["id"],
+            "id": item.get("id", len(results) + 1),
             "filename": item["filename"],
             "ground_truth": ref_text,
             "hypothesis": hyp_text,
             "cer": round(cer, 4),
+            "latency_ms": round(latency_ms, 2) if latency_ms is not None else None,
         })
 
     avg_cer = sum(cer_scores) / len(cer_scores)
@@ -328,14 +348,16 @@ def run_ocr_eval(
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
         "total_samples": len(samples),
         "mean_cer": round(avg_cer, 4),
-        "accuracy_pct": round((1.0 - avg_cer) * 100, 2),
-        "engine": "tesseract_5.4 (eng+fra)",
+        "accuracy_pct": round(max(0.0, 1.0 - avg_cer) * 100, 2),
+        "mode": "image_ocr" if use_images else "simulation",
+        "engine": "Tesseract (eng+fra)" if use_images else "synthetic text noise",
     }
 
-    with open(out_dir / "ocr_eval.json", "w", encoding="utf-8") as f:
+    report_name = "ocr_images_eval" if use_images else "ocr_eval"
+    with open(out_dir / f"{report_name}.json", "w", encoding="utf-8") as f:
         json.dump({"summary": summary, "samples": results}, f, indent=2)
 
-    with open(out_dir / "ocr_eval.csv", "w", newline="", encoding="utf-8") as f:
+    with open(out_dir / f"{report_name}.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(results[0].keys()))
         writer.writeheader()
         writer.writerows(results)
@@ -503,13 +525,21 @@ def run_dpo_eval(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluation Suite for Personal Assistant MARL")
-    parser.add_argument("--suite", default="all", help="'rag', 'ocr', 'agents', 'memory', 'bandit', 'dpo', or 'all'")
+    parser.add_argument("--suite", default="all", choices=["rag", "ocr", "agents", "memory", "bandit", "dpo", "all"])
+    parser.add_argument("--ocr-images", help="JSON manifest with image paths relative to the manifest and reference text")
+    parser.add_argument("--ocr-output", default="results", help="Output directory for OCR reports")
+    parser.add_argument("--rag-local", action="store_true", help="Use the Windows app's ONNX embedding backend")
+    parser.add_argument("--rag-output", default="results", help="Output directory for retrieval reports")
     args = parser.parse_args()
 
     if args.suite in ("rag", "all"):
-        run_rag_eval()
+        run_rag_eval(output_dir=args.rag_output, use_local_embeddings=args.rag_local)
     if args.suite in ("ocr", "all"):
-        run_ocr_eval()
+        run_ocr_eval(
+            samples_path=args.ocr_images or "eval/datasets/ocr_samples.json",
+            output_dir=args.ocr_output,
+            use_images=bool(args.ocr_images),
+        )
     if args.suite in ("agents", "all"):
         run_agents_eval()
     if args.suite in ("memory", "all"):

@@ -27,8 +27,7 @@ def test_app_sidebar_controls():
     assert len(at.sidebar.selectbox) >= 1
     # Check slider for temperature
     assert len(at.sidebar.slider) >= 1
-    # Check text_input for workspace
-    assert len(at.sidebar.text_input) >= 1
+    assert at.sidebar.radio[0].value == "Chat"
 
 
 def test_app_send_message_updates_both_panes():
@@ -48,7 +47,7 @@ def test_app_send_message_updates_both_panes():
 
     # Verify assistant responded in messages session state
     messages = at.session_state.messages
-    assert len(messages) >= 3  # Initial + User + Assistant
+    assert len(messages) == 2  # User + assistant
     assert messages[-2]["role"] == "user"
     assert "Search my notes" in messages[-2]["content"]
     assert messages[-1]["role"] == "assistant"

@@ -1,0 +1,15 @@
+\chapitrelibre{Références Bibliographiques}
+\ifconsignes
+\begin{encadre}
+Format recommandé : IEEE pour les filières ingénierie. Choisir un format unique et le respecter pour toutes les références. \surl{Minimum 15 références pour un PFA.}
+\end{encadre}
+\fi
+
+% \nocite{*} affiche toutes les entrées de references.bib.
+% Supprimer cette ligne pour n'afficher que les sources citées avec \cite{...}.
+\nocite{*}
+
+\printbibliography[heading=subbibliography,filter=articles,title={Articles de revues et conférences}]
+\printbibliography[heading=subbibliography,type=book,title={Ouvrages}]
+\printbibliography[heading=subbibliography,type=online,title={Sites web et ressources en ligne}]
+\printbibliography[heading=subbibliography,type=manual,title={Documentation technique}]

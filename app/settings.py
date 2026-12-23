@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any
 import streamlit as st
 import yaml
@@ -20,25 +21,27 @@ def load_yaml_config(path: str) -> dict[str, Any]:
 
 def render_settings_sidebar() -> dict[str, Any]:
     """Render configuration controls and diagnostics in Streamlit sidebar."""
-    st.sidebar.title("⚙️ System Control")
+    st.sidebar.header("Settings")
+    routes = {"Chat": "direct", "Ask documents": "rag", "Workspace task": "action_plan",
+              "Auto (chat or documents)": "auto"}
+    mode = st.sidebar.radio("Mode", list(routes))
 
     models_cfg = load_yaml_config("configs/models.yaml")
-    tools_cfg = load_yaml_config("configs/tools.yaml")
 
     default_model = models_cfg.get("llm", {}).get("default_model", "qwen2.5:7b-instruct")
+    llama_url = os.getenv("LLAMA_SERVER_URL")
+    if llama_url:
+        default_model = os.getenv("LLAMA_SERVER_MODEL", "qwen2.5-coder-7b-instruct")
+    models = [default_model]
+    if not llama_url:
+        models.extend(["qwen2.5:3b-instruct", "qwen3.8:27b", "gemma4:latest"])
+    models.append("mock-llm (testing)")
 
-    st.sidebar.subheader("Local LLM Runtime")
     model_choice = st.sidebar.selectbox(
-        "Active Model",
-        options=[
-            default_model,
-            "qwen2.5:3b-instruct",
-            "qwen3.8:27b",
-            "gemma4:latest",
-            "mock-llm (testing)",
-        ],
+        "Model",
+        options=models,
         index=0,
-        help="Model served via local Ollama daemon",
+        help="Model served by llama-server" if llama_url else "Model served by Ollama",
     )
 
     temperature = st.sidebar.slider(
@@ -48,31 +51,12 @@ def render_settings_sidebar() -> dict[str, Any]:
         value=float(models_cfg.get("llm", {}).get("temperature", 0.2)),
         step=0.05,
     )
-
-    st.sidebar.divider()
-    st.sidebar.subheader("Safety & Workspaces")
-    workspace_path = st.sidebar.text_input(
-        "Workspace Directory",
-        value=tools_cfg.get("security", {}).get("workspace_root", "data/workspace"),
-        help="All tool executions and file operations are strictly jailed here",
-    )
-
-    web_tool_enabled = tools_cfg.get("tools", {}).get("web_search", {}).get("enabled", False)
-    st.sidebar.caption(
-        f"🌐 Web Access: {'🟢 Enabled' if web_tool_enabled else '🔴 Disabled (Local-First)'}"
-    )
-
-    st.sidebar.divider()
-    st.sidebar.subheader("Hardware Telemetry")
-    st.sidebar.info(
-        "Target: NVIDIA RTX 4070 (8 GB VRAM)\n"
-        "Quantization: 4-bit (Q4_K_M)\n"
-        "VRAM Budget: ~4.7 GB (3.3 GB Headroom)"
-    )
+    if mode == "Workspace task":
+        st.sidebar.caption("Workspace: data/workspace")
 
     return {
         "model": model_choice,
+        "llama_url": llama_url,
+        "route": routes[mode],
         "temperature": temperature,
-        "workspace": workspace_path,
-        "web_tool_enabled": web_tool_enabled,
     }

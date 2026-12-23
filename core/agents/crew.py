@@ -11,7 +11,6 @@ from pydantic import BaseModel, Field
 from core.agents.critic import CriticAgent, CriticEvaluation
 from core.agents.executor import ExecutionTrace, ExecutorAgent
 from core.agents.planner import Plan, PlannerAgent
-from core.agents.researcher import ResearcherAgent
 from core.events import EventType, default_event_bus
 from core.llm import BaseLLMClient, ChatMessage
 from core.tools.registry import ToolRegistry, default_tool_registry
@@ -43,7 +42,6 @@ class AgentCrew:
         self.registry = tool_registry or default_tool_registry
         self.max_iterations = max_iterations
 
-        self.researcher = ResearcherAgent()
         self.planner = PlannerAgent(llm)
         self.executor = ExecutorAgent(self.registry)
         self.critic = CriticAgent(llm)
@@ -87,7 +85,7 @@ class AgentCrew:
         synthesis_prompt = [
             ChatMessage(
                 role="system",
-                content="You are Karim & Imane's Personal Assistant MARL. Summarize the task execution results concisely.",
+                content="Summarize the actual workspace results briefly. Mention failed steps. Avoid emojis.",
             ),
             ChatMessage(
                 role="user",

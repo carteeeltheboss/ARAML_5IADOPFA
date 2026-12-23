@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import time
 import uuid
+from contextlib import contextmanager
+from contextvars import ContextVar
 from enum import Enum
 from typing import Any, Callable
 from pydantic import BaseModel, Field
@@ -49,6 +51,17 @@ class EventBus:
     def __init__(self) -> None:
         self._subscribers: list[Callable[[Event], None]] = []
         self._history: list[Event] = []
+        self._capture: ContextVar[list[Event] | None] = ContextVar("event_capture", default=None)
+
+    @contextmanager
+    def capture(self):
+        """Collect events emitted by the current request without sharing their history."""
+        events: list[Event] = []
+        token = self._capture.set(events)
+        try:
+            yield events
+        finally:
+            self._capture.reset(token)
 
     def subscribe(self, callback: Callable[[Event], None]) -> None:
         """Register a listener callback receiving every emitted event."""
@@ -62,7 +75,11 @@ class EventBus:
 
     def emit(self, event: Event) -> None:
         """Broadcast an event to all subscribers and append to internal history."""
-        self._history.append(event)
+        capture = self._capture.get()
+        if capture is None:
+            self._history.append(event)
+        else:
+            capture.append(event)
         for subscriber in self._subscribers:
             try:
                 subscriber(event)

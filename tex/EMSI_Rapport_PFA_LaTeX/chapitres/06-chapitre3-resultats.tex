@@ -1,0 +1,78 @@
+\chapter{Résultats et Analyse}\label{chap:resultats}
+
+\section{Présentation de la solution développée}
+\subsection{Fonctionnalités implémentées}
+\subsubsection{F1 : Conversation locale}
+L'interface transmet l'historique de dialogue au serveur Qwen local. Le contrôle de démarrage vérifie la disponibilité de l'application et du serveur de modèle. Une question courte dont la réponse est connue permet de confirmer que la génération réelle fonctionne. Le journal d'activité permet de distinguer la sélection du mode de la génération de la réponse.
+
+\subsubsection{F2 : Recherche documentaire et OCR}
+L'utilisateur choisit le mode documentaire, dépose les fichiers puis demande leur indexation. Les résultats présentent le nom du fichier et la page des passages retrouvés. La répétition a retrouvé le nom de l'encadrante à la page~1 de la présentation et a cité correctement une page raster française et un JPEG de test. Pour une information absente, le modèle a indiqué l'insuffisance des éléments dans le scénario essayé.
+
+\subsubsection{F3 : Actions sur l'espace de travail}
+Dans le mode de travail, une demande de création indique un nom de fichier et un contenu. L'essai vérifie la présence réelle du fichier et l'exactitude du contenu. Le résultat observé dans l'espace de travail constitue la preuve de l'action, indépendamment de la formulation de la réponse du modèle.
+
+\subsubsection{F4 : Retour utilisateur et routage}
+L'utilisateur peut noter une réponse ou saisir une correction. L'export des corrections produit les champs \texttt{prompt}, \texttt{chosen} et \texttt{rejected}. Après relance dans un nouveau processus, le scénario vérifie l'export et une décision Auto orientée vers la recherche documentaire à partir d'un retour enregistré.
+
+\subsection{Captures d'écran et interfaces}
+\emplacementfigure[0.96\linewidth][7cm]{fig-interface-principale}
+  {Interface locale au démarrage, avec les modes et le panneau d'activité}{fig:interface-principale}
+  {Capture de la répétition locale}
+La figure~\ref{fig:interface-principale} présente l'état initial de l'interface. La figure~\ref{fig:interface-secondaire} synthétise la lecture d'une réponse documentaire. La citation et le passage doivent être ouverts ensemble pour contrôler le résultat.
+
+\begin{figure}[H]\centering
+\fbox{\parbox{0.88\linewidth}{\small\textbf{Question de contrôle} : identifier l'encadrante indiquée sur la page de titre.\par
+\textbf{Résultat observé} : Mme Kaoutar Karboub.\par
+\textbf{Source contrôlée} : fichier \texttt{presentation.pdf}, page~1.}}
+\caption{Exemple documenté de réponse et de provenance}\label{fig:interface-secondaire}
+\end{figure}
+
+\section{Résultats obtenus}
+\subsection{Tableau des métriques d'évaluation}
+\begin{tableau}{Mesures de la configuration Windows actuelle}{tab:metriques}
+\begin{tabularx}{\linewidth}{|L|L|L|L|}\hline
+\textbf{Indicateur} & \textbf{Valeur} & \textbf{Périmètre} & \textbf{Interprétation}\\\hline
+Hit@1 & 26/30 (86,7\,\%) & 30 questions, 18 passages & Bonne source au premier rang\\\hline
+Hit@3 et Hit@5 & 30/30 (100\,\%) chacun & Même corpus & Bonne source présente dans les premiers résultats\\\hline
+Recouvrement de référence & 19/30 (63,3\,\%) & Texte retrouvé et réponse de référence & Proxy lexical de disponibilité des preuves\\\hline
+Latence moyenne de récupération & 201\,ms environ & Un essai local & Hors OCR et hors génération\\\hline
+CER moyen & 0,0\,\% & Deux images générées & Validation de la chaîne OCR sur ces images\\\hline
+\end{tabularx}
+\end{tableau}
+
+Hit@$k$ mesure la proportion de questions pour lesquelles la source attendue apparaît parmi les $k$ premiers passages. Le recouvrement considère les mots significatifs de la réponse de référence et vérifie leur présence dans les passages retrouvés. Le seuil interne est de 40\,\% de mots couverts. Ce critère ne mesure pas l'appui factuel d'un texte généré. Le CER s'obtient en divisant la somme des substitutions, suppressions et insertions par le nombre de caractères de référence après normalisation des espaces. La valeur nulle porte sur deux transcriptions générées.
+
+\section{Tests et validation}
+\subsection{Plan de tests}
+\begin{tableau}{Plan de tests du parcours local}{tab:tests}
+\begin{tabularx}{\linewidth}{|P{1.5cm}|L|L|P{2.1cm}|}\hline
+\textbf{ID} & \textbf{Test} & \textbf{Observation attendue et vérifiée} & \textbf{État}\\\hline
+TC-01 & Dialogue Qwen & Réponse numérique correcte à une question de contrôle & Réussi\\\hline
+TC-02 & PDF et image & Réponse et page attendues pour les fichiers de la répétition & Réussi\\\hline
+TC-03 & Question sans preuve & Réponse d'insuffisance explicite dans le cas vérifié & Réussi\\\hline
+TC-04 & Création de fichier & Fichier présent avec le contenu exact demandé & Réussi\\\hline
+TC-05 & Redémarrage & Index, routage et export réutilisables dans un nouveau processus & Réussi\\\hline
+TC-06 & Installation Windows & Dépendances installées dans un environnement Python neuf, services démarrés & Réussi\\\hline
+\end{tabularx}
+\end{tableau}
+
+\subsection{Couverture de tests et taux de réussite}
+La couverture décrite ici est fonctionnelle. Aucun pourcentage de lignes couvertes n'est disponible. Le programme \texttt{scripts/check\_local.py} scinde la vérification en deux processus et emploie des données isolées. Le premier prépare l'index et les retours. Le second vérifie leur utilisation après relance. Le test complet a également été exécuté avec les dépendances installées dans un environnement Python neuf.
+
+\section{Analyse des performances}
+Retenir trois passages suffit à retrouver la source attendue pour les trente questions disponibles. Quatre questions nécessitent de dépasser le premier rang. Ce résultat justifie la comparaison future de plusieurs tailles de contexte sur un corpus différent. La moyenne de 201\,ms décrit le chemin complet de recherche locale dans ce test, y compris l'encodage. Le vecteur de la question est calculé une seule fois pour les deux recherches de candidats. Les archives du dépôt emploient une configuration antérieure et leurs durées ne sont pas directement comparables.
+
+\begin{figure}[H]\centering\small
+\begin{tabular}{rll}
+Hit@1 & {\color{emsibleu}\rule{8.67cm}{6pt}} & 26/30\\
+Hit@3 & {\color{emsibleu}\rule{10cm}{6pt}} & 30/30\\
+Hit@5 & {\color{emsibleu}\rule{10cm}{6pt}} & 30/30
+\end{tabular}
+\caption{Proportion de questions dont la source est retrouvée selon le rang maximal}\label{fig:performance}
+\end{figure}
+
+\paragraph{Expériences archivées.}
+La simulation de bandits sur 500 étapes a donné une exactitude finale de 94\,\% pour LinUCB et un regret cumulé de 91,18 pour Thompson Sampling, contre 452,56 pour le choix aléatoire. Les essais historiques d'outils appellent des opérations présélectionnées. La simulation DPO produit une perte de 0,546 à 0,442 et une marge finale de 0,587 à partir de probabilités artificielles. Le budget ancien de 5,98\,Go est une estimation, et les taux historiques de victoire étaient des valeurs prédéfinies. Ces expériences ne mesurent ni la qualité du routage réel, ni celle d'un adaptateur entraîné \cite{repo}.
+
+\section{Synthèse du Chapitre 3}
+Les scénarios vérifient la chaîne intégrée sur le poste local. Les métriques établissent la couverture de recherche sur un corpus limité et la faisabilité de l'OCR sur des images générées. L'évaluation de la transcription manuscrite réelle et de l'appui factuel des réponses reste ouverte.

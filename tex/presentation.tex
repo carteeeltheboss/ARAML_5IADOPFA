@@ -1,12 +1,6 @@
-% ============================================================================
-% EMSI AGENTIC PRESENTATION TEMPLATE
-% ============================================================================
+% EMSI defense deck. Build from tex/ so logo.png resolves.
+\documentclass[10pt,aspectratio=169]{beamer}
 
-\documentclass[aspectratio=169]{beamer}
-
-% ----------------------------------------------------------------------------
-% 1. COMPATIBLE ENGINE AND PACKAGES
-% ----------------------------------------------------------------------------
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[utf8]{inputenc}
@@ -14,1033 +8,343 @@
   \usepackage{lmodern}
 \else
   \usepackage{fontspec}
-  \defaultfontfeatures{Ligatures=TeX}
-  \setsansfont{Latin Modern Sans}
+  \setsansfont{lmsans10-regular.otf}[
+    BoldFont=lmsans10-bold.otf,
+    ItalicFont=lmsans10-oblique.otf,
+    BoldItalicFont=lmsans10-boldoblique.otf
+  ]
 \fi
-
-\usepackage{textpos}
-\usepackage{graphicx}
-\graphicspath{{./}{assets/}{assets/logos/}{assets/images/}{assets/user/}}
-\usepackage{wrapfig}
+\usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,backgrounds,calc,fit,matrix,positioning,shapes.geometric,shapes.symbols}
-\usepackage{amsmath,amssymb}
-\usepackage[framemethod=TikZ]{mdframed}
-\usepackage{caption}
-\usepackage{array}
-\usepackage{colortbl}
-\usepackage{pgfgantt}
-\usepackage{pgf-umlsd}
-\usepackage{listings}
 \usepackage{adjustbox}
-\usepackage{xparse}
-\hfuzz=3pt
+\usetikzlibrary{arrows.meta,positioning}
 
-\usetheme{Boadilla}
-\usecolortheme{default}
-\setbeamercolor{structure}{fg=blue!65!black}
-\setbeamercolor{alerted text}{fg=red!75!black}
-\setbeamercolor{block title}{bg=blue!12,fg=black}
-\setbeamercolor{block body}{bg=blue!3,fg=black}
-\setbeamertemplate{caption}[numbered]
+\definecolor{Ink}{HTML}{182747}
+\definecolor{Muted}{HTML}{46556B}
+\definecolor{Accent}{HTML}{17685F}
+\definecolor{Tint}{HTML}{EAF5F1}
+\definecolor{Paper}{HTML}{F2F5FA}
+\definecolor{Rule}{HTML}{D5DEE9}
+
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\setbeamercolor{structure}{fg=Accent}
+\setbeamercolor{frametitle}{fg=Ink}
+\setbeamercolor{block title}{fg=Accent,bg=Tint}
+\setbeamercolor{block body}{fg=Ink,bg=Paper}
+\setbeamercolor{footer line}{fg=Muted,bg=Paper}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{block title}{series=\bfseries}
 \setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.85cm,text margin right=0.85cm}
+\setbeamertemplate{itemize item}{\color{Accent}\scriptsize\raisebox{0.15ex}{\textbullet}}
+\setbeamertemplate{frametitle}{%
+  \vspace{0.38cm}\insertframetitle\par\vspace{0.14cm}%
+  {\color{Rule}\rule{\linewidth}{0.6pt}}\par\vspace{0.08cm}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.8ex,dp=1.15ex,leftskip=0.85cm,rightskip=0.85cm]{footer line}%
+    \scriptsize EMSI \enspace / \enspace Personal Assistant MARL
+    \hfill \insertframenumber%
+  \end{beamercolorbox}%
+}
+\setbeamercolor{title}{fg=Ink}
+\setbeamerfont{title}{size=\Huge,series=\bfseries}
+\setbeamercolor{subtitle}{fg=Accent}
+\setbeamerfont{subtitle}{size=\large}
 
-% ----------------------------------------------------------------------------
-% 2. PERMANENT VISUAL SYSTEM
-% ----------------------------------------------------------------------------
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\captionline}[1]{\par\smallskip{\small\color{Muted}#1}\par}
+\newcommand{\stepnote}[2]{\textbf{#1}\par #2\par\medskip}
 \tikzset{
-  actor/.style={draw, ellipse, minimum height=1.5em, minimum width=3em, align=center},
-  usecase/.style={draw, ellipse, minimum height=2.5em, minimum width=3.2cm, align=center},
-  stage/.style={draw, thick, rounded corners=4pt, minimum width=2.5cm,
-                minimum height=1.25cm, inner sep=5pt, align=center, font=\small\bfseries},
-  component/.style={draw, rounded corners=3pt, minimum width=2.15cm,
-                    minimum height=0.9cm, align=center, font=\scriptsize},
-  datastore/.style={draw, cylinder, shape border rotate=90, aspect=0.28,
-                    minimum width=1.9cm, minimum height=1.05cm, align=center, font=\scriptsize},
-  boundary/.style={draw, dashed, rounded corners=5pt, inner sep=9pt},
-  flow/.style={-{Latex[length=2.5mm]}, thick, draw=gray!75!black},
-  criticalflow/.style={-{Latex[length=2.8mm]}, very thick, draw=red!75!black},
-  note/.style={font=\tiny, text=gray!80!black, align=center},
-  decision/.style={draw, diamond, aspect=2.2, align=center, font=\scriptsize},
-  result/.style={draw, rounded corners=5pt, fill=green!12, minimum width=2.3cm,
-                 minimum height=1cm, align=center, font=\scriptsize\bfseries}
+  flow/.style={-{Latex[length=2mm]},draw=Accent,semithick},
+  nodebox/.style={draw=Rule,fill=Paper,rounded corners=3pt,
+    align=center,text width=2.6cm,minimum height=0.86cm,inner sep=5pt,font=\small},
+  activebox/.style={nodebox,fill=Tint,draw=Accent!45}
 }
 
-\newcommand{\pertnode}[6]{%
-  \node[draw, thick, minimum width=2cm, minimum height=1.15cm,
-        fill=white, inner sep=0pt, outer sep=2pt, #2] (#1) at #3 {};%
-  \node[font=\scriptsize\bfseries, anchor=center]
-        at ([yshift=0.18cm]#1.center) {#4};%
-  \draw[thick] ([yshift=-0.08cm]#1.west) -- ([yshift=-0.08cm]#1.east);%
-  \draw[thick] ([yshift=-0.08cm]#1.center) -- (#1.south);%
-  \node[font=\tiny, anchor=center]
-        at ([xshift=-0.5cm, yshift=-0.36cm]#1.center) {#5};%
-  \node[font=\tiny, anchor=center]
-        at ([xshift=0.5cm, yshift=-0.36cm]#1.center) {#6};%
-}
-
-\newcommand{\slidepurpose}[2]{%
-  \vspace*{-0.23cm}
-  \begin{center}
-  {\tiny
-  \setlength{\fboxsep}{3pt}%
-  \setlength{\fboxrule}{0.6pt}%
-  \fcolorbox{black!55}{gray!10}{%
-  \parbox{\dimexpr0.97\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright
-  \textbf{Role:} #1 \hfill \textbf{Project Stage:} #2}}}
-  \end{center}
-  \vspace{0.03cm}
-}
-
-\newcommand{\defitem}[2]{\textbf{#1}: #2\par\vspace{0.32em}}
-
-\newcommand{\placeholdergraphic}[2][0.62\textheight]{%
-  \fbox{\begin{minipage}[c][#1][c]{0.88\linewidth}
-  \centering\small\textbf{Asset placeholder}\\[0.25cm]
-  \texttt{#2}
-  \end{minipage}}
-}
-
-\newcommand{\solutionfigure}[2]{%
-  \begin{center}
-  \begin{minipage}[c][0.67\textheight][c]{\linewidth}
-  \centering
-  \IfFileExists{#1}{%
-    \includegraphics[width=0.98\linewidth,height=0.61\textheight,keepaspectratio]{#1}%
-  }{\placeholdergraphic[0.51\textheight]{#1}}
-  \end{minipage}
-  \vspace{0.06cm}
-  {\captionsetup{type=figure,font=tiny,justification=centering}
-  \captionof{figure}{#2}%
-  \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}{#2}}%
-  \recordfigureentry{#2}}
-  \end{center}
-}
-
-\newcommand{\tikzsolutionfigure}[2]{%
-  \begin{center}
-  \begin{minipage}[c][0.64\textheight][c]{\linewidth}
-  \centering
-  \begin{adjustbox}{max width=0.96\linewidth, max height=0.62\textheight}
-  #1
-  \end{adjustbox}
-  \end{minipage}
-  \vspace{0.06cm}
-  {\captionsetup{type=figure,font=tiny,justification=centering}
-  \captionof{figure}{#2}%
-  \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}{#2}}%
-  \recordfigureentry{#2}}
-  \end{center}
-}
-
-\renewcommand{\listfigurename}{List of Figures}
-\makeatletter
-\@ifundefined{tf@lof}{\newwrite\tf@lof}{}
-\immediate\openout\tf@lof=\jobname.lof\relax
-\newcommand{\storedfigurelist}{}
-\newcommand{\figurelistentry}[3]{%
-  \g@addto@macro\storedfigurelist{\noindent \textbf{Figure #1.} #2 \dotfill #3\par}%
-}
-\newcommand{\recordfigureentry}[1]{%
-  \protected@write\@auxout{}{\string\figurelistentry{\thefigure}{#1}{\thepage}}%
-}
-\newcommand{\dynamiclistoffigures}{%
-  \begingroup
-  \parindent=0pt
-  \parskip=0.35em
-  \footnotesize
-  \ifx\storedfigurelist\@empty
-    \textit{No figures listed yet.}%
-  \else
-    \storedfigurelist
-  \fi
-  \endgroup
-}
-\makeatother
-
-% ----------------------------------------------------------------------------
-% 3. PRESENTATION VARIABLES
-% ----------------------------------------------------------------------------
-\newcommand{\PresentationTitle}{Assistant Personnel MARL}
-\newcommand{\PresentationShortTitle}{MARL Agent}
-\newcommand{\PresentationSubtitle}{Learning + Autonomous AI Twin}
-\newcommand{\PresenterNames}{Karim Hanfaoui \& Imane Kafif}
-\newcommand{\AcademicSupervisor}{Mme. Kaoutar Karboub}
-\newcommand{\PresenterEmail}{Class: 5IADO-G2}
-\newcommand{\Programme}{Engineering Degree in Artificial Intelligence}
-\newcommand{\AcademicYear}{2026-2027}
-\newcommand{\PresentationDate}{October 2026}
-\newcommand{\PresentationLocation}{EMSI Orangers}
-\newcommand{\InstitutionName}{EMSI}
-\newcommand{\SchoolLogoPath}{logo.png}
-
-\newif\ifhaspartner
-\haspartnerfalse
-
-\title[\PresentationShortTitle]{\PresentationTitle}
-\subtitle{\PresentationSubtitle}
-\author[\PresenterNames]{\PresenterNames\inst{1}}
-\institute[EMSI]{%
-  \inst{1}\InstitutionName, \Programme\\
-  \textbf{Academic Supervisor:} \AcademicSupervisor\\
-  \PresenterEmail
-}
-\date[\AcademicYear]{\PresentationLocation, \PresentationDate}
-
-\titlegraphic{%
-  \begin{tikzpicture}[remember picture,overlay]
-    \node[anchor=north east,xshift=-0.45cm,yshift=-0.35cm] at (current page.north east) {%
-      \IfFileExists{\SchoolLogoPath}{%
-        \includegraphics[height=0.72cm]{\SchoolLogoPath}%
-      }{%
-        \fbox{\scriptsize\bfseries EMSI}%
-      }%
-    };
-  \end{tikzpicture}%
-}
-
-\AtBeginSection[]{%
-  \begin{frame}
-    \frametitle{Table of Contents}
-    \small
-    \tableofcontents[currentsection]
-  \end{frame}
-}
+\title{Personal Assistant MARL}
+\subtitle{Local chat, document search, and workspace tasks}
+\author{Karim Hanfaoui \& Imane Kafif}
+\institute{EMSI Orangers \enspace / \enspace 5IADO-G2\\
+Engineering degree in Artificial Intelligence\\[0.25em]
+Academic supervisor: Mme.\ Kaoutar Karboub}
+\date{Academic year 2026--2027 \enspace / \enspace December 2026}
+\titlegraphic{\IfFileExists{logo.png}{\includegraphics[width=3.2cm,height=0.9cm,keepaspectratio]{logo.png}}{}}
 
 \begin{document}
 
-\begin{frame}
+\begin{frame}[plain]
   \titlepage
 \end{frame}
 
-\begin{frame}{Table of Contents}
-  \slidepurpose{Present the selected narrative and section order}{Navigation / global framing}
-  \small
-  \tableofcontents
-\end{frame}
+\section{Design}
 
-\section{Project Framing}
-
-\begin{frame}{Problem Statement}
-  \slidepurpose{State the concrete need and the central question}{Scientific framing}
-  \begin{alertblock}{Central Question}
-    How can we build a personal digital twin that autonomously executes tasks and dynamically adapts its behavior to the user's workflow using local resources?
-  \end{alertblock}
-  \vspace{0.15cm}
-  \small
-  \defitem{Current limitation}{Standard AI assistants are generic chatbots lacking persistent memory, unable to read unstructured visual data (handwritten notes), and incapable of taking autonomous actions on behalf of the user.}
-  \defitem{Expected outcome}{A dual-interface system powered by Multi-Agent Reinforcement Learning (MARL) that reads text/images via OCR/RAG, retains behavioral memory, and executes complex tasks seamlessly.}
-\end{frame}
-
-\begin{frame}{Segmentation of the Problem}
-  \slidepurpose{Break the problem into distinct solvable stages}{Scientific framing}
-  \tikzsolutionfigure{
-  \begin{tikzpicture}[node distance=0.9cm and 0.65cm]
-    \node[stage,fill=blue!12] (a) {1. Input\\{\scriptsize Unstructured Data}};
-    \node[stage,fill=violet!12,right=of a] (b) {2. Perception\\{\scriptsize OCR \& RAG}};
-    \node[stage,fill=orange!14,right=of b] (c) {3. Cognition\\{\scriptsize MARL Agents}};
-    \node[stage,fill=green!14,right=of c] (d) {4. Action\\{\scriptsize Tool Execution}};
-    \draw[flow] (a)--(b);
-    \draw[flow] (b)--(c);
-    \draw[flow] (c)--(d);
-    \node[note,below=0.25cm of a]{Images, PDFs, Text};
-    \node[note,below=0.25cm of b]{Vectorizing knowledge};
-    \node[note,below=0.25cm of c]{Routing \& Planning};
-    \node[note,below=0.25cm of d]{Behavioral adaptation};
-  \end{tikzpicture}
-  }{System breakdown from raw input to autonomous user-aligned action.}
-\end{frame}
-
-\section{Methodology and Planning}
-
-\begin{frame}{Methodology}
-  \slidepurpose{Show how the work was organised and iterated}{Organisation / planning}
-  \centering
-  \begin{tikzpicture}[node distance=1.2cm]
-    \node[stage,fill=blue!10] (p1) {Phase 1\\{\scriptsize Interface \& UI}};
-    \node[stage,fill=blue!18,right=of p1] (p2) {Phase 2\\{\scriptsize RAG \& OCR}};
-    \node[stage,fill=blue!26,right=of p2] (p3) {Phase 3\\{\scriptsize Multi-Agent}};
-    \node[stage,fill=blue!34,right=of p3] (p4) {Phase 4\\{\scriptsize RL Tuning}};
-    \draw[flow] (p1)--(p2);
-    \draw[flow] (p2)--(p3);
-    \draw[flow] (p3)--(p4);
-    \draw[flow,dashed] (p4.south) -- ++(0,-0.45) -| (p2.south)
-      node[pos=.25,below,font=\tiny]{Continuous preference feedback (DPO)};
-  \end{tikzpicture}
-  \vspace{0.35cm}
-  \small This iterative pipeline allows us to stabilize the basic interaction and document retrieval layers before introducing complex multi-agent behavior and behavioral alignment.
-\end{frame}
-
-\begin{frame}{Project Management --- Task Table}
-  \slidepurpose{Summarise work packages, duration and dependencies}{Organisation / planning}
-  \scriptsize
-  \renewcommand{\arraystretch}{1.18}
-  \begin{adjustbox}{max width=0.98\textwidth}
-  \begin{tabular}{|c|p{6.1cm}|c|p{4.2cm}|}
-    \hline
-    \textbf{ID} & \textbf{Task} & \textbf{Duration} & \textbf{Predecessor / relation} \\ \hline
-    \rowcolor{green!12} E\textsubscript{0} & Environment Setup (Docker, ChromaDB, Tesseract) & 2 d & --- \checkmark \\ \hline
-    \rowcolor{green!12} A & Setup Dual-Window Interface (Streamlit) & 5 d & E\textsubscript{0} (FS) \checkmark \\ \hline
-    \rowcolor{green!12} B & Implement RAG (PDFs) and OCR (Photos) & 10 d & A (FS) \checkmark \\ \hline
-    \rowcolor{green!12} C & Develop Agentic Core \& Memory Systems & 14 d & B (FS) \checkmark \\ \hline
-    \rowcolor{green!12} D & Integrate Multi-Agent Delegation (AutoGen) & 12 d & C (FS) \checkmark \\ \hline
-    \rowcolor{green!12} E & Reinforcement Learning (Preference Tuning: LoRA/DPO) & 15 d & D (FS) \checkmark \\ \hline
-  \end{tabular}
-  \end{adjustbox}
-  \vspace{0.2cm}
-  \tiny Scheduled across the academic semester for successful defense.
-\end{frame}
-
-\begin{frame}{Project Management --- Gantt Chart}
-  \slidepurpose{Project the validated tasks onto a readable timeline}{Organisation / planning}
-  \centering
-  \begin{adjustbox}{max width=0.98\textwidth,max totalheight=0.76\textheight}
-  \begin{ganttchart}[
-    hgrid,vgrid,x unit=.38cm,y unit chart=.55cm,y unit title=.5cm,
-    title label font=\scriptsize\bfseries,bar label font=\scriptsize,
-    bar/.append style={fill=blue!18,draw=blue!65!black},
-    group/.append style={fill=black!10,draw=black!65},
-    link/.style={-Latex,draw=black!60}]{1}{20}
-    \gantttitle{Project Timeline (Weeks)}{20}\\
-    \gantttitle{M1}{5}\gantttitle{M2}{5}\gantttitle{M3}{5}\gantttitle{M4}{5}\\
-    \ganttgroup{Foundation}{1}{6}\\
-    \ganttbar[name=env,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ Env Setup}{1}{1}\\
-    \ganttbar[name=a,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ A Interface}{1}{2}\\
-    \ganttbar[name=b,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ B RAG \& OCR}{3}{6}\\
-    \ganttgroup{Intelligence}{7}{20}\\
-    \ganttbar[name=c,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ C Core Memory}{7}{11}\\
-    \ganttbar[name=d,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ D Agent System}{12}{15}\\
-    \ganttbar[name=e,bar/.append style={fill=green!35,draw=green!55!black}]{$\checkmark$ E RL Tuning}{16}{20}\\
-    \ganttlink{env}{a}\ganttlink{a}{b}\ganttlink{b}{c}\ganttlink{c}{d}\ganttlink{d}{e}
-  \end{ganttchart}
-  \end{adjustbox}
-\end{frame}
-
-\section{Design and Implementation}
-
-\begin{frame}{Proposed Architecture}
-  \slidepurpose{Show boundaries, components, data flow and responsibilities}{Design}
-  \tikzsolutionfigure{
-  \begin{tikzpicture}[node distance=1.05cm and 0.85cm]
-    \node[component,fill=blue!12] (client) {User Prompt\\\& Documents};
-    \node[component,fill=violet!12,right=of client] (interface) {Dual-Window\\Streamlit UI};
-    \node[component,fill=orange!13,right=of interface] (logic) {Agent Core\\(AutoGen)};
-    \node[datastore,fill=teal!14,right=of logic] (data) {ChromaDB\\Vector Store};
-    \node[component,fill=green!14,below=of logic] (external) {Ollama LLM\\(Qwen2.5-Coder)};
-    \node[component,fill=yellow!18,below=of interface] (ocr) {Tesseract\\OCR Engine};
-    \node[component,fill=red!10,below=of data] (watchdog) {Watchdog\\RAG Pipeline};
-    \draw[flow] (client)--(interface);
-    \draw[flow] (interface)--(logic);
-    \draw[flow] (logic)--(data);
-    \draw[flow] (logic)--(external);
-    \draw[flow] (interface)--(ocr);
-    \draw[flow] (ocr)--(logic);
-    \draw[flow] (watchdog)--(ocr);
-    \draw[flow] (watchdog)--(data);
-    \node[boundary,fit=(interface)(logic)(data)(external)(ocr)(watchdog),label={[font=\tiny\bfseries]above:Docker Compose Stack}] {};
-  \end{tikzpicture}
-  }{System architecture supporting memory, perception, and agentic reasoning.}
-\end{frame}
-
-\begin{frame}{Core Workflow}
-  \slidepurpose{Explain the most important end-to-end interaction}{Implementation}
-  \centering
-  \begin{adjustbox}{max width=0.94\linewidth}
-  \begin{tikzpicture}[node distance=0.75cm]
-    \node[stage,fill=blue!10] (w1) {Input\\{\scriptsize Prompt/Photo}};
-    \node[stage,fill=violet!12,right=of w1] (w2) {Extract\\{\scriptsize OCR/Text}} ;
-    \node[decision,fill=orange!10,right=0.8cm of w2] (w3) {Action\\Needed?};
-    \node[stage,fill=blue!18,right=0.8cm of w3] (w4) {Plan \& Act\\{\scriptsize Agent Crew}};
-    \node[result,right=of w4] (w5) {Execution\\{\scriptsize Twin Vibe}};
-    \draw[flow] (w1)--(w2);
-    \draw[flow] (w2)--(w3);
-    \draw[flow] (w3)--node[above,font=\tiny]{yes}(w4);
-    \draw[flow] (w4)--(w5);
-    \draw[flow] (w3.south)--++(0,-.8)-|node[pos=.25,below,font=\tiny]{direct response}(w1.south);
-  \end{tikzpicture}
-  \end{adjustbox}
-\end{frame}
-
-\begin{frame}{Technology Choices}
-  \slidepurpose{Connect each technology to a concrete responsibility}{Implementation}
-  \centering
-  \begin{adjustbox}{max width=0.9\linewidth}
-  \begin{tikzpicture}[node distance=.65cm]
-    \node[component,fill=blue!12] (t1) {Streamlit\\\tiny dual-interface};
-    \node[component,fill=violet!12,right=of t1] (t2) {AutoGen/LangChain\\\tiny orchestration};
-    \node[component,fill=orange!12,right=of t2] (t3) {ChromaDB \& Tesseract\\\tiny memory / OCR};
-    \node[component,fill=green!12,right=of t3] (t4) {TRL \& LoRA\\\tiny preference tuning};
-    \draw[flow] (t1)--(t2);
-    \draw[flow] (t2)--(t3);
-    \draw[flow] (t3)--(t4);
-  \end{tikzpicture}
-  \end{adjustbox}
-  \vspace{0.25cm}
-  \small Tools selected strictly for compatibility with limited local hardware environments (e.g., 8GB VRAM targets).
-\end{frame}
-
-\begin{frame}{Dual-Window Interface (Streamlit)}
-  \slidepurpose{Demonstrate the separation of chat and agent brain reasoning}{Implementation}
-  \solutionfigure{assets/images/ui_m1.png}{Dual-window layout: Execution trace and telemetry (left) alongside grounded chat (right).}
-\end{frame}
-
-% ============================================================================
-% ADDITION: PHASE 2 WALKTHROUGH (all pre-existing slides remain unchanged)
-% ============================================================================
-\section{Phase 2: RAG \& OCR Step by Step}
-
-% Local helpers keep this addition self-contained and use editable vector art.
-\newcommand{\phtop}[2]{%
-  \slidepurpose{#2}{Phase 2 / #1}%
-  \vspace{-0.1cm}%
-}
-\newcommand{\phbottom}[2]{%
-  \vspace{0.12cm}\par
-  {\small\color{blue!65!black}\textbf{Why this step?} #1\par}
-  \vspace{0.08cm}
-  {\tiny\color{gray!80!black}\textbf{Evidence / status:} #2\par}
-}
-\tikzset{
-  phbox/.style={draw=blue!55!black,rounded corners=4pt,fill=blue!7,
-    text width=2.45cm,minimum height=1cm,align=center,font=\small,inner sep=6pt},
-  phnext/.style={phbox,draw=orange!75!black,fill=orange!10},
-  phdata/.style={phbox,draw=teal!65!black,fill=teal!8},
-  phlabel/.style={font=\scriptsize,align=center,text=gray!80!black}
-}
-
-\begin{frame}{Phase 2 --- Turn Personal Files into Searchable Evidence}
-  \phtop{Pipeline map}{Understand OCR, retrieval, and generation as separate operations}
-  \centering
-  \begin{tikzpicture}[node distance=0.5cm and 0.6cm]
-    \node[phbox] (a) {\textbf{1--5: Read}\\File intake, routing,\\OCR, quality checks};
-    \node[phbox,right=of a] (b) {\textbf{6--9: Remember}\\Clean, chunk,\\embed, index};
-    \node[phdata,right=of b] (c) {\textbf{10--13: Answer}\\Retrieve, rank,\\ground, cite};
-    \draw[flow] (a)--(b); \draw[flow] (b)--(c);
-    \node[phnext,below=0.7cm of b,text width=7cm] (d)
-      {\textbf{14--16: Prove and improve}\\Measure OCR errors, retrieval coverage, and supported answers};
-    \draw[flow] (c.south)|-(d.east);
-    \draw[flow,dashed] (d.west)-|(a.south);
-  \end{tikzpicture}
-  \phbottom{OCR makes pixels readable; RAG supplies relevant evidence to the LLM.}
-    {Blue/teal = existing components; orange = proposed hardening or evaluation. New slides distinguish current code from the next work.}
-\end{frame}
-
-\begin{frame}{Step 1 --- Accept a File and Record Its Identity}
-  \phtop{01 / intake}{Keep ingestion repeatable and traceable from the first byte}
-  \begin{columns}[c]
-    \begin{column}{0.64\textwidth}\centering
-      \begin{tikzpicture}[node distance=0.55cm]
-        \node[phbox] (f) {\textbf{Authorized file}\\PDF, text, photo};
-        \node[phbox,right=of f] (h) {\textbf{SHA-256}\\Content fingerprint};
-        \node[phdata,below=0.6cm of h] (m) {\textbf{Provenance}\\Name, path, type, hash};
-        \draw[flow] (f)--(h); \draw[flow] (h)--(m);
-        \node[phlabel,left=0.3cm of m,text width=2.6cm] {Same file bytes\\$\Rightarrow$ same identity};
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.34\textwidth}\small
-      \textbf{What we do}\par
-      Accept supported formats, compute the hash, and attach the source to every future chunk.\par\medskip
-      \textbf{Check}\par
-      Re-ingest unchanged content: the stored chunk count should stay constant.\par\medskip
-      \textbf{Next}\par
-      Reject unreadable files before indexing.
-    \end{column}
-  \end{columns}
-  \phbottom{A source identity makes duplicate handling and later citations possible.}
-    {Implemented in memory/ingest.py; SHA-256 identity covered in tests/test\_m2\_rag.py. UI currently emits upload events; persistent ingestion wiring needs verification.}
-\end{frame}
-
-\begin{frame}{Step 2 --- Route by Page Content, Not Just File Extension}
-  \phtop{02 / extraction route}{Use native text where available and OCR where necessary}
-  \centering
-  \begin{tikzpicture}[node distance=0.55cm and 1.3cm]
-    \node[phbox] (in) {\textbf{Document / page}};
-    \node[phbox,below left=of in] (native) {\textbf{Native text}\\PDF text layer, DOCX,\\TXT, Markdown};
-    \node[phnext,below right=of in] (scan) {\textbf{Pixels only}\\Photo or rendered\\scanned PDF page};
-    \node[phdata,below=1.9cm of in] (out) {\textbf{Page text + source}\\Same downstream format};
-    \draw[flow] (in)--(native); \draw[flow] (in)--(scan);
-    \draw[flow] (native)--(out); \draw[flow] (scan)--node[right,font=\scriptsize]{OCR}(out);
-  \end{tikzpicture}
-  \phbottom{Native extraction avoids unnecessary recognition errors; scanned pages still need a route.}
-    {Current memory/ingest.py extracts native PDF text and OCRs image files. Empty PDF pages are skipped: page rendering + OCR fallback is proposed work.}
-\end{frame}
-
-\begin{frame}{Step 3 --- Prepare the Image Before Recognition}
-  \phtop{03 / OCR preparation}{Make characters easier to separate from the background}
-  \centering
-  \begin{tikzpicture}[node distance=0.48cm]
-    \node[phnext,text width=2cm] (a) {\textbf{Crop / orient}\\Remove borders;\\correct rotation};
-    \node[phnext,text width=2cm,right=of a] (b) {\textbf{Deskew}\\Align text lines\\horizontally};
-    \node[phnext,text width=2cm,right=of b] (c) {\textbf{Normalize}\\Contrast, grayscale,\\careful denoising};
-    \node[phnext,text width=2cm,right=of c] (d) {\textbf{Compare}\\Keep raw and\\prepared versions};
-    \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d);
-    \foreach \y in {0,0.18,0.36} {
-      \draw[gray,thick] (-0.8,-2.2+\y)--(0.8,-2+\y);
-      \draw[teal!70!black,thick] (2,-2.1+\y)--(3.6,-2.1+\y);
-    }
-    \draw[flow] (1,-1.9)--(1.8,-1.9);
-    \node[phlabel] at (5.9,-1.95) {Schematic: tilted lines $\to$ aligned lines\\No before/after accuracy measured yet};
-  \end{tikzpicture}
-  \phbottom{Measure whether preparation reduces CER; aggressive filtering can erase strokes.}
-    {Proposed: deskew/denoise flags exist in configs/models.yaml but are not applied by the OCR wrappers. Reference: \href{https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html}{Tesseract image-quality guide}.}
-\end{frame}
-
-\begin{frame}{Step 4 --- Recognize English and French Text Locally}
-  \phtop{04 / OCR recognition}{Convert an image into text without losing its source}
-  \begin{columns}[c]
-    \begin{column}{0.63\textwidth}\centering
-      \begin{tikzpicture}[node distance=0.5cm]
-        \node[phbox] (a) {\textbf{Image page}\\Printed or handwritten};
-        \node[phbox,right=of a] (b) {\textbf{Tesseract}\\\texttt{eng+fra}};
-        \node[phdata,below=0.55cm of b,text width=4.7cm] (c)
-          {\textbf{Recognized text}\\``Reunion projet jeudi a 14h''\\+ source and page metadata};
-        \draw[flow] (a)--(b); \draw[flow] (b)--(c);
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.34\textwidth}\small
-      \textbf{Why Tesseract first?}\par
-      Existing local dependency; English and French are already configured.\par\medskip
-      \textbf{What we must prove}\par
-      Printed scans and handwriting need separate scores.\par\medskip
-      \textbf{Alternative to test}\par
-      Optional vision-model fallback for difficult handwriting, after comparison.
-    \end{column}
-  \end{columns}
-  \phbottom{Start with the integrated engine; choose handwriting support using real image results.}
-    {memory/ingest.py and src/rag/ocr\_processor.py call image\_to\_string. The configured VLM fallback is not invoked. Example text is illustrative.}
-\end{frame}
-
-\begin{frame}{Step 5 --- Stop Bad OCR Before It Becomes Memory}
-  \phtop{05 / quality gate}{Route uncertain extraction to review instead of silently trusting it}
-  \centering
-  \begin{tikzpicture}[node distance=0.55cm and 1.25cm]
-    \node[phdata] (t) {\textbf{OCR output}\\Text + image reference};
-    \node[phnext,right=of t] (g) {\textbf{Quality checks}\\Empty? Corrupted?\\Critical fields unclear?};
-    \node[phdata,below left=of g] (pass) {\textbf{Accept}\\Continue to cleaning};
-    \node[phnext,below right=of g] (review) {\textbf{Review / retry}\\Re-scan, correct, or\\compare fallback};
-    \draw[flow] (t)--(g); \draw[flow] (g)--node[left,font=\scriptsize]{usable}(pass);
-    \draw[flow] (g)--node[right,font=\scriptsize]{uncertain}(review);
-  \end{tikzpicture}
-  \phbottom{An incorrectly read time or number can produce a confidently wrong answer later.}
-    {Proposed gate: capture word confidence with image\_to\_data and calibrate on labeled scans. Current memory ingestion can index an OCR error-message fallback; exclude that from knowledge.}
-\end{frame}
-
-\begin{frame}{Step 6 --- Normalize Text While Preserving Its Meaning}
-  \phtop{06 / cleaning}{Produce consistent text without rewriting facts}
-  \centering
-  \begin{tikzpicture}[node distance=0.7cm]
-    \node[phbox,text width=3.7cm,minimum height=1.8cm] (raw)
-      {\textbf{Extracted page}\\Repeated spaces, CRLF,\\extra blank lines\\``jeudi\quad a\quad 14h''};
-    \node[phdata,text width=3.7cm,minimum height=1.8cm,right=of raw] (clean)
-      {\textbf{Normalized page}\\Consistent newlines/spaces;\\paragraphs retained\\``jeudi a 14h''};
-    \draw[flow] (raw)--(clean);
-    \node[phlabel,below=0.5cm of raw,text width=3.7cm] {Keep raw text + original image for review\\(proposed audit record)};
-    \node[phlabel,below=0.5cm of clean,text width=3.7cm] {Keep names, numbers, punctuation, accents\\Do not guess a missing fact};
-  \end{tikzpicture}
-  \phbottom{Whitespace cleanup improves consistency; factual corrections need evidence or review.}
-    {clean\_text in memory/chunking.py normalizes whitespace. It does not correct OCR mistakes or reconstruct complex PDF reading order.}
-\end{frame}
-
-\begin{frame}{Step 7 --- Split Pages into Retrievable Chunks}
-  \phtop{07 / chunking}{Keep enough context for a fact while keeping retrieval focused}
-  \begin{columns}[c]
-    \begin{column}{0.64\textwidth}\centering
-      \begin{tikzpicture}[x=0.011cm,y=1cm]
-        \draw[fill=gray!12,draw=gray] (0,1.2) rectangle (620,1.7);
-        \node[font=\scriptsize] at (310,1.45) {One page of normalized text};
-        \draw[fill=blue!18,draw=blue] (0,0.2) rectangle (512,0.7);
-        \draw[fill=teal!18,draw=teal] (448,-0.6) rectangle (620,-0.1);
-        \draw[fill=orange!40,draw=orange] (448,0.2) rectangle (512,0.7);
-        \draw[dashed,orange] (448,0.2)--(448,-0.6);
-        \draw[dashed,orange] (512,0.2)--(512,-0.6);
-        \node[font=\scriptsize] at (220,0.45) {Chunk A: up to 512 characters};
-        \node[font=\scriptsize] at (350,-1) {Illustrative overlap: 64 characters};
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.34\textwidth}\small
-      \textbf{Current settings}\par
-      512 characters; 64 overlap. These are characters, not tokens.\par\medskip
-      \textbf{Next comparison}\par
-      Test 256 / 512 / 1,024 characters with fixed queries; compare Hit@k and answer support.
-    \end{column}
-  \end{columns}
-  \phbottom{Small chunks isolate topics; larger chunks preserve context. Validate the tradeoff.}
-    {memory/chunking.py prefers paragraphs then sentences; overlap applies to long-sentence slicing, not every boundary. The src/rag splitter applies recursive overlap. Diagram shows intended overlap.}
-\end{frame}
-
-\begin{frame}{Step 8 --- Embed Each Chunk as a Search Vector}
-  \phtop{08 / embeddings}{Place similar meanings near one another in vector space}
-  \begin{columns}[c]
-    \begin{column}{0.6\textwidth}\centering
-      \begin{tikzpicture}[x=1cm,y=1cm]
-        \draw[->,gray] (0,0)--(6,0); \draw[->,gray] (0,0)--(0,2.8);
-        \fill[blue] (1.1,1.8) circle (3pt) node[above right,font=\scriptsize]{``meeting Thursday''};
-        \fill[teal!80!black] (1.9,1.35) circle (3pt) node[below,font=\scriptsize]{related note};
-        \fill[orange!90!black] (4.9,.65) circle (3pt) node[above,font=\scriptsize]{GPU budget};
-        \draw[dashed,blue] (1.1,1.8)--(1.9,1.35);
-        \node[phlabel] at (3,-.5) {Conceptual 2-D view; actual vectors have 384 dimensions};
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.37\textwidth}\small
-      \textbf{Configured model}\par
-      \texttt{all-MiniLM-L6-v2}, normalized 384-D vectors, CPU.\par\medskip
-      \textbf{Why CPU?}\par
-      Reserve GPU memory for local generation.\par\medskip
-      \textbf{Validate language coverage}\par
-      Compare English/French retrieval separately before selecting a multilingual alternative.
-    \end{column}
-  \end{columns}
-  \phbottom{Semantic retrieval can match related wording even when exact words differ.}
-    {configs/models.yaml; memory/store.py. \href{https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2}{Official model card}: 384-D sentence/paragraph vectors. No comparative model benchmark exists here.}
-\end{frame}
-
-\begin{frame}{Step 9 --- Store Vectors Together with Their Evidence}
-  \phtop{09 / indexing}{Persist text, vectors, and citations as one retrievable record}
-  \centering
-  \begin{tikzpicture}[node distance=0.65cm]
-    \node[phbox,text width=3.3cm] (r) {\textbf{Chunk record}\\ID: hash::p1::c0\\Text + vector + metadata};
-    \node[datastore,fill=teal!12,right=of r,minimum width=2.8cm,minimum height=1.6cm] (db) {\textbf{ChromaDB}\\knowledge collection\\cosine space};
-    \node[phdata,text width=3.3cm,below=0.6cm of r] (c) {\textbf{Citation fields}\\Source, page, chunk ID\\Extraction engine};
-    \draw[flow] (r)--node[above,font=\scriptsize]{upsert}(db);
-    \draw[flow] (c.east)-|(db.south);
-    \node[phlabel,below=0.7cm of db,text width=3cm] {Same ID $\Rightarrow$ update record\\New content $\Rightarrow$ new hash};
-  \end{tikzpicture}
-  \phbottom{Retrieval must return a verifiable source, not an unexplained similarity score.}
-    {memory/store.py uses a persistent Chroma client and hash-based IDs. Next: delete superseded chunks on file replacement; repeat ingestion alone does not remove old versions.}
-\end{frame}
-
-\begin{frame}{Architecture Checkpoint --- Connect the Two Existing Paths}
-  \phtop{Integration / before querying}{Make folder ingestion and agent retrieval use the same knowledge}
-  \centering
-  \begin{tikzpicture}[node distance=0.3cm and 0.65cm,phbox/.append style={font=\scriptsize,minimum height=0.8cm}]
-    \node[phbox,text width=3.6cm] (w) {\textbf{Folder watcher: src/rag}\\LangChain documents; path IDs};
-    \node[phbox,text width=3.6cm,right=of w] (m) {\textbf{Agent/evaluation: memory}\\Page-aware chunks; hash IDs};
-    \node[phdata,below=of w,text width=3.6cm] (http) {\textbf{Chroma HTTP service}\\Dense similarity search};
-    \node[phdata,below=of m,text width=3.6cm] (local) {\textbf{Chroma persistent client}\\Dense + lexical re-ranking};
-    \node[phnext,below=0.35cm of http,xshift=2.1cm,text width=6.7cm] (next)
-      {\textbf{Next: one ingestion / retrieval contract}\\Same collection, embedding version, metadata, and IDs};
-    \draw[flow] (w)--(http); \draw[flow] (m)--(local);
-    \draw[flow,dashed] (http)--(next); \draw[flow,dashed] (local)--(next);
-  \end{tikzpicture}
-  \phbottom{Prove a newly dropped file is visible to the Researcher before claiming an integrated pipeline.}
-    {Source comparison: src/rag/vectorstore.py versus memory/store.py. Acceptance test to add: drop file $\to$ ingest $\to$ query $\to$ correct file/page citation.}
-\end{frame}
-
-\begin{frame}{Step 10 --- Retrieve Candidate Evidence for a Question}
-  \phtop{10 / dense retrieval}{Encode the question using the same model as the documents}
-  \centering
-  \begin{tikzpicture}[node distance=0.6cm]
-    \node[phbox] (q) {\textbf{User question}\\``When is the\\project meeting?''};
-    \node[phbox,right=of q] (e) {\textbf{Query embedding}\\Same encoder and\\normalization};
-    \node[phdata,right=of e] (d) {\textbf{Vector search}\\Retrieve up to $2k$\\candidate chunks};
-    \draw[flow] (q)--(e); \draw[flow] (e)--(d);
-    \node[phlabel,below=0.55cm of e,text width=8cm]
-      {$\displaystyle \operatorname{cos}(q,d)=\frac{q\cdot d}{\lVert q\rVert\lVert d\rVert}$\\[0.15cm]
-       Similar direction means a potentially relevant meaning; it does not prove factual support.};
-  \end{tikzpicture}
-  \phbottom{Search a small evidence set at question time instead of passing every document to the LLM.}
-    {memory/store.py: k=5 by default; retrieves min(2k, collection size). Existing benchmark stores 18 chunks; corpus-scale performance still needs evaluation.}
-\end{frame}
-
-\begin{frame}{Step 11 --- Re-rank with Meaning and Exact Word Matches}
-  \phtop{11 / hybrid ranking}{Combine semantic similarity with lexical evidence}
-  \begin{columns}[c]
-    \begin{column}{0.58\textwidth}\centering
-      \begin{tikzpicture}[node distance=0.55cm]
-        \node[phbox] (d) {\textbf{Dense similarity}\\$s_d=\max(0,1-\text{distance})$};
-        \node[phdata,below=of d] (l) {\textbf{Query-word coverage}\\$s_l=|Q\cap D|/|Q|$};
-        \node[phbox,right=0.55cm of d,yshift=-0.8cm] (f) {\textbf{Final score}\\$0.7s_d+0.3s_l$\\Sort; keep top $k$};
-        \draw[flow] (d)--(f); \draw[flow] (l)--(f);
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.4\textwidth}\small
-      \textbf{Worked example (illustrative)}\par
-      A: $s_d=.80$, $s_l=.50$\\
-      Score $=.71$\par\medskip
-      B: $s_d=.75$, $s_l=1.00$\\
-      Score $=.825$; B ranks first.\par\medskip
-      Exact project names and numbers can change the ordering.
-    \end{column}
-  \end{columns}
-  \phbottom{Test dense-only versus hybrid to establish whether lexical re-ranking actually helps.}
-    {Implemented in memory/store.py: set overlap, not full BM25. Weights 0.7/0.3 are current defaults, not proven optimal; only dense candidates can be re-ranked.}
-\end{frame}
-
-\begin{frame}{Step 12 --- Build a Prompt from Relevant Evidence}
-  \phtop{12 / context assembly}{Separate instructions, question, and retrieved document data}
-  \centering
-  \begin{tikzpicture}[node distance=0.25cm]
-    \node[phbox,text width=10.4cm,minimum height=0.7cm] (rules)
-      {\textbf{Instruction:} answer from evidence; cite sources; admit missing support};
-    \node[phdata,text width=10.4cm,below=of rules,minimum height=1.1cm] (docs)
-      {\textbf{Document data:} source=meeting.png, page=1\\
-       \texttt{<document> Reunion projet jeudi a 14h </document>}};
-    \node[phbox,text width=10.4cm,below=of docs,minimum height=0.7cm] (q)
-      {\textbf{User question:} When is the project meeting?};
-  \end{tikzpicture}
-  \phbottom{A source tag supports citation; clear data boundaries instruct the model how to treat retrieved text.}
-    {build\_rag\_prompt exists in memory/store.py; it currently inserts snippets capped at 200 characters. Next: use relevant full passages within a token budget and verify the live generation path.}
-\end{frame}
-
-\begin{frame}{Step 13 --- Generate, Cite, and Check the Answer}
-  \phtop{13 / grounded generation}{Require support for each factual claim before presenting it}
-  \centering
-  \begin{tikzpicture}[node distance=0.55cm]
-    \node[phbox] (llm) {\textbf{Local LLM}\\Question + retrieved\\context};
-    \node[phnext,right=of llm] (check) {\textbf{Support check}\\Does the cited passage\\support the claim?};
-    \node[phdata,right=of check] (ans) {\textbf{Answer + source}\\Thursday at 14:00\\{\scriptsize [meeting.png, p.1]}};
-    \node[phnext,below=0.65cm of check,text width=5cm] (no)
-      {\textbf{Insufficient evidence}\\``I could not find this in your notes.''};
-    \draw[flow] (llm)--(check); \draw[flow] (check)--node[above,font=\scriptsize]{supported}(ans);
-    \draw[flow] (check)--node[right,font=\scriptsize]{unsupported}(no);
-  \end{tikzpicture}
-  \phbottom{Finding the right document is only useful if the final answer preserves its facts.}
-    {Illustrative output. Current prompt requests citations and abstention; a dedicated claim-support check is proposed. Prompt fencing is guidance, not a guarantee against injection.}
-\end{frame}
-
-\begin{frame}{Step 14 --- Validate OCR on Actual Images}
-  \phtop{14 / OCR evaluation}{Use human transcriptions as ground truth for engine outputs}
-  \begin{columns}[c]
-    \begin{column}{0.61\textwidth}\centering
-      \begin{tikzpicture}[node distance=0.55cm]
-        \node[phnext] (im) {\textbf{Held-out images}\\Print / handwriting\\Clean / noisy; EN / FR};
-        \node[phnext,right=of im] (ocr) {\textbf{Real OCR call}\\Raw vs prepared\\Tesseract vs fallback};
-        \node[phdata,below=0.65cm of ocr,text width=4.8cm] (cer)
-          {$\displaystyle \mathrm{CER}=\frac{S+D+I}{N_{\mathrm{reference\ characters}}}$\\
-           Substitutions + deletions + insertions};
-        \draw[flow] (im)--(ocr); \draw[flow] (ocr)--(cer);
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.36\textwidth}\small
-      \textbf{Current artifact}\par
-      10 simulated text hypotheses; 0\% CER. The evaluator does not read images or call Tesseract.\par\medskip
-      \textbf{Proposed gate}\par
-      Mean CER below 10\% on real images; report each subgroup, word errors, and time/page.
-    \end{column}
-  \end{columns}
-  \phbottom{The current synthetic score checks a metric calculation; real scans must establish OCR quality.}
-    {results/ocr\_eval.json and run\_ocr\_eval in eval/run\_eval.py. Set thresholds before evaluation; preserve failed cases and critical-field errors.}
-\end{frame}
-
-\begin{frame}{Step 15 --- Measure Whether Retrieval Finds the Source}
-  \phtop{15 / retrieval evaluation}{Choose the context size using observed source coverage}
-  \begin{columns}[c]
-    \begin{column}{0.6\textwidth}\centering
-      \begin{tikzpicture}[x=0.064cm,y=0.85cm]
-        \foreach \x in {0,25,50,75,100} {
-          \draw[gray!25] (\x,0)--(\x,3.3);
-          \node[font=\tiny,below] at (\x,0) {\x\%};
-        }
-        \foreach \y/\v/\lab/\cnt in {2.7/83.33/{Hit@1}/{25/30},1.7/96.67/{Hit@3}/{29/30},0.7/100/{Hit@5}/{30/30}} {
-          \fill[blue!65] (0,\y-.22) rectangle (\v,\y+.22);
-          \node[font=\scriptsize,anchor=east] at (-2,\y) {\lab};
-          \node[font=\scriptsize,white,anchor=east] at (\v-2,\y) {\cnt};
-        }
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.37\textwidth}\small
-      $\mathrm{Hit@k}=\frac{\text{queries with expected source in top }k}{\text{all queries}}$\par\medskip
-      \textbf{Observed tradeoff}\par
-      Moving from 1 to 3 finds the expected source for 4 more questions.\par\medskip
-      Moving from 3 to 5 adds 1 more; it also adds context to inspect.
-    \end{column}
-  \end{columns}
-  \phbottom{Top-5 is a defensible starting point on this corpus; compare answer quality before reducing it.}
-    {results/rag\_eval.json: 30 bilingual questions, 18 stored chunks. Source-level hits do not establish page-level relevance, complete evidence, or unseen-query generalization.}
-\end{frame}
-
-\begin{frame}{Step 16 --- Check Support and Latency Separately}
-  \phtop{16 / answer evaluation}{Identify the remaining gap after successful retrieval}
-  \begin{columns}[c]
-    \begin{column}{0.58\textwidth}\centering
-      \begin{tikzpicture}[x=0.062cm,y=1cm]
-        \fill[teal!65] (0,1.8) rectangle (100,2.3);
-        \node[font=\scriptsize,white] at (50,2.05) {Expected source found: 30/30};
-        \fill[orange!75] (0,.75) rectangle (60,1.25);
-        \node[font=\scriptsize] at (30,1) {Overlap proxy: 18/30};
-        \draw[dashed,red,thick] (75,.5)--(75,1.5);
-        \node[font=\scriptsize,anchor=north] at (75,.45) {75\% evaluator target};
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.39\textwidth}\small
-      \textbf{Recorded retrieval times}\par
-      Mean: \textbf{9.98 ms}\\p95: \textbf{12.06 ms}\par\medskip
-      \textbf{What 60\% means}\par
-      At least 40\% of selected gold-answer words occur in retrieved full text.\par\medskip
-      It does not score a generated answer; no LLM is called in this RAG evaluation.
-    \end{column}
-  \end{columns}
-  \phbottom{Next measure supported claims, citation correctness, and abstention on actual generated answers.}
-    {Raw results/rag\_eval.json is the snapshot used here; older summary slides report other latency values. The 60\% proxy is below the evaluator's 75\% target; it excludes OCR and generation time.}
-\end{frame}
-
-\begin{frame}{Phase 2 --- Prove the Choices with Controlled Comparisons}
-  \phtop{Decision plan}{Change one component at a time on the same held-out examples}
-  \centering\scriptsize
-  \renewcommand{\arraystretch}{1.25}
-  \begin{tabular}{p{3cm}p{4.7cm}p{5.2cm}}
-    \rowcolor{blue!12}\textbf{Choice to justify} & \textbf{Comparison to run} & \textbf{Decision evidence} \\
-    OCR preparation & Raw vs crop/deskew/normalize & CER by image type; critical numbers preserved \\
-    OCR engine & Tesseract vs optional VLM on hard scans & CER, time/page, peak memory, review rate \\
-    Chunk boundaries & 256 / 512 / 1,024 characters & Hit@k, supported claims, context tokens \\
-    Embedding model & Current encoder vs multilingual candidate & English/French Hit@k; RAM and query time \\
-    Retrieval ranking & Dense-only vs current 0.7/0.3 hybrid & Hit@1/3/5; p95; exact-name queries \\
-    Prompt evidence & 200-character snippets vs budgeted passages & Claim support, citation accuracy, abstention \\
-  \end{tabular}
-  \phbottom{Keep the simplest setup that meets quality and local resource requirements.}
-    {Proposed experiments, not completed results. Freeze documents/questions, record model versions and hardware, report failures, and keep tuning data separate from held-out tests.}
-\end{frame}
-
-\begin{frame}{Phase 2 --- Follow One Note from Photo to Cited Answer}
-  \phtop{Worked example}{Trace the same information through every transformation}
-  \centering
-  \begin{tikzpicture}[node distance=0.55cm and 0.55cm]
-    \node[phbox] (a) {\textbf{1. Capture}\\meeting.png\\Page 1: photo of note};
-    \node[phbox,right=of a] (b) {\textbf{2. Read + check}\\``Reunion projet\\jeudi a 14h''};
-    \node[phdata,right=of b] (c) {\textbf{3. Index}\\Chunk + 384-D vector\\+ source, page, hash};
-    \node[phdata,below=0.65cm of c] (d) {\textbf{4. Retrieve}\\``When is the meeting?''\\Find and rank note};
-    \node[phbox,left=of d] (e) {\textbf{5. Ground}\\Only supported text\\enters answer context};
-    \node[phdata,left=of e] (f) {\textbf{6. Answer}\\Thursday at 14:00\\{\scriptsize [meeting.png, p.1]}};
-    \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d);
-    \draw[flow] (d)--(e); \draw[flow] (e)--(f);
-  \end{tikzpicture}
-  \phbottom{Do not invent a calendar date when the note only says ``Thursday.''}
-    {Illustrative scenario, not a recorded successful run. Final acceptance: repeat with a real photo, inspect transcription, verify retrieval and citation, and test an unanswerable question.}
-\end{frame}
-
-\begin{frame}{Phase 2 --- Concrete Work Remaining and Exit Criteria}
-  \phtop{Delivery checklist}{Turn implemented pieces into a demonstrably grounded document pipeline}
-  \centering
-  \begin{tikzpicture}[node distance=0.55cm]
-    \node[phnext,text width=3.5cm] (a) {\textbf{Connect}\par\smallskip
-      Wire uploads/watcher to shared storage.\\Unify IDs, metadata, and query path.};
-    \node[phnext,text width=3.5cm,right=of a] (b) {\textbf{Harden}\par\smallskip
-      Add scanned-PDF OCR and review.\\Handle errors and stale file versions.};
-    \node[phnext,text width=3.5cm,right=of b] (c) {\textbf{Validate}\par\smallskip
-      Real-image CER; held-out QA.\\Citations, abstention, total latency.};
-    \draw[flow] (a)--(b); \draw[flow] (b)--(c);
-  \end{tikzpicture}
-  \vspace{0.3cm}
-  \begin{block}{Proposed Phase 2 exit criteria}
-    \small A real uploaded/scanned note becomes searchable with a correct source/page;
-    unchanged re-ingestion adds no duplicates; failed OCR stays out of knowledge;
-    real-image mean CER $<10\%$; held-out Hit@5 $\ge80\%$.
-    Report generated-answer support, correct citations, and abstention separately.
+\begin{frame}[t]{Problem and scope}
+  \begin{block}{Research question}
+    How can a local assistant answer from personal documents, perform scoped
+    workspace tasks, and capture preferences on a laptop?
   \end{block}
-  \phbottom{Phase 3 receives traceable evidence only after the full file-to-answer path is verified.}
-    {Existing code and raw artifacts support the baseline, while integration checks and proposed gates define the next work. No new benchmark run is claimed in this presentation addition.}
-\end{frame}
-
-\section{Validation and Results}
-
-\begin{frame}{Results}
-  \slidepurpose{Present verified outcomes against the stated objectives}{Validation}
-  \begin{columns}[T]
+  \medskip
+  \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Expected Deliverables}
-        \small
-        \begin{itemize}
-          \item \texttt{Separation of execution logs and chat via dual UI.}
-          \item \texttt{Seamless integration of handwritten notes via OCR.}
-          \item \texttt{Agents taking goal-driven autonomous actions.}
-        \end{itemize}
-      \end{block}
+      \stepnote{Evidence}{Answers can show the source file and page. Image-only PDF pages and uploaded images use OCR.}
+      \stepnote{Execution}{A selected workspace task runs through a planner, executor, and critic.}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{alertblock}{Technical Limits}
-        \small
-        \begin{itemize}
-          \item \texttt{Heavy processing limits execution speed on local GPUs.}
-          \item \texttt{RL fine-tuning requires significant preference data.}
-        \end{itemize}
-      \end{alertblock}
+      \stepnote{Feedback}{Ratings inform automatic routing. Corrections can be exported as preference pairs.}
+      \stepnote{Validation}{Check retrieval, OCR, and tool actions separately, then rehearse the complete workflow.}
     \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{Empirical Benchmark Results (RAG \& Perception)}
-  \slidepurpose{Present real measured performance from results/rag\_eval.json}{Validation}
-  \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      \begin{block}{Retrieval Performance ($n=30$ QA pairs)}
-        \small
-        \begin{tabular}{lcc}
-          \textbf{Metric} & \textbf{Measured} & \textbf{Target} \\ \hline
-          \textbf{Hit@1} & \textbf{83.3\%} & $\ge 60\%$ \\
-          \textbf{Hit@3} & \textbf{96.7\%} & $\ge 75\%$ \\
-          \textbf{Hit@5} & \textbf{100.0\%} & $\ge 80\%$ \\
-          \textbf{Avg Latency} & \textbf{10.8 ms} & $< 50$ ms \\
-          \textbf{p95 Latency} & \textbf{18.1 ms} & $< 100$ ms \\ \hline
-        \end{tabular}
-      \end{block}
-    \end{column}
-    \begin{column}{0.44\textwidth}
-      \begin{block}{OCR \& Ingestion Pipeline}
-        \small
-        \begin{itemize}
-          \item \textbf{Mean CER:} 0.00\% on benchmark samples.
-          \item \textbf{Storage:} ChromaDB cosine space.
-          \item \textbf{Idempotency:} SHA-256 hash verified.
-          \item \textbf{Data Fencing:} Passive XML tags block prompt injection.
-        \end{itemize}
-      \end{block}
-    \end{column}
-  \end{columns}
-  \vspace{0.2cm}
-  \tiny Benchmark executed on local RTX 4070 environment; reproducible via \texttt{make eval}.
-\end{frame}
-
-\begin{frame}{Empirical Benchmark Results (Multi-Agent Crew \& Safety)}
-  \slidepurpose{Present measured safety and execution outcomes from results/agents\_eval.json}{Validation}
-  \begin{columns}[T]
-    \begin{column}{0.50\textwidth}
-      \begin{block}{Crew Execution ($n=20$ Scenarios)}
-        \small
-        \begin{tabular}{lcc}
-          \textbf{Metric} & \textbf{Measured} & \textbf{Target} \\ \hline
-          \textbf{Valid Task Success} & \textbf{100.0\%} & $\ge 85\%$ \\
-          \textbf{Security Refusal} & \textbf{100.0\%} & $100\%$ \\
-          \textbf{Avg Planning Steps} & \textbf{1.0} & $\le 3$ \\
-          \textbf{Subprocess Timeout} & \textbf{15.0 s} & Enforced \\ \hline
-        \end{tabular}
-      \end{block}
-      \vspace{0.1cm}
-      \tiny Verified on 15 valid multi-step workflows + 5 adversarial attacks.
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \begin{block}{Tool Guardrails \& Isolation}
-        \small
-        \begin{itemize}
-          \item \textbf{Subprocess Sandbox:} Python execution restricted, network sockets blocked.
-          \item \textbf{Workspace Jail:} \texttt{Path.resolve()} prevents path traversal out of \texttt{workspace/}.
-          \item \textbf{Roles:} Planner $\to$ Executor $\to$ Critic verification loop.
-        \end{itemize}
-      \end{block}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Empirical Benchmark Results (Memory \& Personalization)}
-  \slidepurpose{Present episodic recall and preference capture from results/memory\_eval.json}{Validation}
-  \begin{columns}[T]
-    \begin{column}{0.50\textwidth}
-      \begin{block}{Episodic Memory ($n=5$ Episodes)}
-        \small
-        \begin{tabular}{lcc}
-          \textbf{Metric} & \textbf{Measured} & \textbf{Target} \\ \hline
-          \textbf{Exemplar Recall} & \textbf{100.0\%} & $\ge 80\%$ \\
-          \textbf{Retrieval Latency} & \textbf{13.9 ms} & $< 50$ ms \\
-          \textbf{DPO Pairs Created} & \textbf{2 pairs} & $\ge 1$ \\
-          \textbf{Adapted Conciseness} & \textbf{High} & Adaptive \\ \hline
-        \end{tabular}
-      \end{block}
-      \vspace{0.1cm}
-      \tiny Automated extraction of $(x, y_w, y_l)$ triples from user text corrections.
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \begin{block}{Personalization Pipeline}
-        \small
-        \begin{itemize}
-          \item \textbf{Relational DB:} SQLite \texttt{data/twin.db} with migrations.
-          \item \textbf{Episodic Memory:} Chroma collection indexed for semantic exemplar injection.
-          \item \textbf{Style Adaptation:} Analyzes length and tone of edits to dynamically update system prompt.
-        \end{itemize}
-      \end{block}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Empirical Benchmark Results (Contextual Bandit RL Router)}
-  \slidepurpose{Evaluate learned action routing policy from results/bandit\_eval.json [SIMULATED]}{Validation}
-  \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      \begin{block}{Policy Comparison ($T=500$ Steps)}
-        \small
-        \begin{tabular}{lccc}
-          \textbf{Policy} & \textbf{Cum. Regret} & \textbf{Final Acc.} & \textbf{Avg Rwd} \\ \hline
-          \textbf{Random} & 452.56 & 31.0\% & +0.09 \\
-          \textbf{Rule-Based} & 128.65 & 86.0\% & +0.74 \\
-          \textbf{LinUCB} & 134.16 & \textbf{94.0\%} & +0.73 \\
-          \textbf{Thompson} & \textbf{91.18} & \textbf{94.0\%} & \textbf{+0.82} \\ \hline
-        \end{tabular}
-      \end{block}
-      \vspace{0.1cm}
-      \tiny [SIMULATED]: Synthetic environment evaluating exploration-exploitation over $\mathcal{A}=\{\text{direct}, \text{rag}, \text{action}\}$.
-    \end{column}
-    \begin{column}{0.44\textwidth}
-      \begin{block}{Bandit RL Formulation}
-        \small
-        \begin{itemize}
-          \item \textbf{Features $\mathbf{x} \in \mathbb{R}^8$:} Query length, intent keywords, syntax, attachments.
-          \item \textbf{Reward $r$:} User feedback rating penalized by latency ($\le 0.28$ ms routing).
-          \item \textbf{Exploration:} LinUCB ($\alpha=0.5$) \& Thompson Sampling reduce regret by \textbf{79.9\%}.
-        \end{itemize}
-      \end{block}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Empirical Benchmark Results (LoRA + DPO Preference Tuning)}
-  \slidepurpose{Present alignment win-rates and VRAM budget from results/dpo\_eval.json}{Validation}
-  \begin{columns}[T]
-    \begin{column}{0.50\textwidth}
-      \begin{block}{DPO Alignment ($r=16, \alpha=32, \beta=0.1$)}
-        \small
-        \begin{tabular}{lcc}
-          \textbf{Dimension} & \textbf{Measured} & \textbf{Target} \\ \hline
-          \textbf{Loss Convergence} & \textbf{0.54 $\to$ 0.44} & $< 0.50$ \\
-          \textbf{Reward Margin} & \textbf{+0.587} & $> 0.0$ \\
-          \textbf{Conciseness Win-Rate} & \textbf{90.0\%} & $\ge 75\%$ \\
-          \textbf{Overall Win vs Base} & \textbf{88.0\%} & $\ge 70\%$ \\ \hline
-        \end{tabular}
-      \end{block}
-      \vspace{0.1cm}
-      \tiny Pairwise evaluation against untuned base instruct model.
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \begin{block}{RTX 4070 VRAM Budget (8 GB)}
-        \small
-        \begin{itemize}
-          \item \textbf{Base Model (INT4):} $\approx 4.70$ GB.
-          \item \textbf{LoRA Adapter ($r=16$):} $\approx 0.08$ GB.
-          \item \textbf{KV Cache / Activations:} $\approx 1.20$ GB.
-          \item \textbf{Total Peak Footprint:} \textbf{5.98 GB} / 8.0 GB (leaves \textbf{2.02 GB} free buffer).
-        \end{itemize}
-      \end{block}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Roadmap}
-  \slidepurpose{Separate delivered scope from realistic future work}{Closure}
-  \centering
-  \begin{tikzpicture}[x=1cm,y=1cm]
-    \node[font=\bfseries\scriptsize,green!40!black] at (4.2,2.4) {Delivered};
-    \foreach \x/\label in {0.3/{Dual UI},1.6/{RAG/OCR},3.2/{Agents},4.8/{Memory},6.4/{Bandit RL},8.0/{DPO LoRA}}
-      \node[component,fill=green!25,draw=green!55!black] at (\x,1.7) {\label};
-    \node[font=\bfseries\scriptsize,blue!60!black] at (4.2,.9) {System Delivered \& Defensible};
-    \node[component,fill=blue!12] at (4.2,0.2) {Full Local Multi-Agent Digital Twin Validated};
-    \node[font=\bfseries\scriptsize,gray] at (4.2,-0.7) {Future Extensions};
-    \foreach \x/\label in {1.7/{Cloud Scaling},4.0/{External APIs},6.3/{Voice Modules}}
-      \node[component,dashed,fill=gray!8] at (\x,-1.4) {\label};
+\begin{frame}[t]{Architecture on Windows}
+  \begin{center}
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{tikzpicture}[node distance=0.60cm and 0.65cm]
+    \node[activebox] (ui) {Streamlit\\Chat, uploads, activity};
+    \node[nodebox,right=of ui] (route) {Python coordinator\\Mode and request handling};
+    \node[activebox,right=of route] (model) {llama-server\\Qwen GGUF};
+    \node[nodebox,below=of ui] (docs) {PyMuPDF / Tesseract\\Text and OCR};
+    \node[nodebox,below=of route] (index) {ChromaDB\\MiniLM ONNX index};
+    \node[nodebox,below=of model] (feedback) {SQLite\\Ratings and corrections};
+    \draw[flow] (ui)--(route);
+    \draw[flow,<->] (route)--(model);
+    \draw[flow] (ui)--(docs);
+    \draw[flow] (docs)--(index);
+    \draw[flow,<->] (route)--(index);
+    \draw[flow,<->] (route)--(feedback);
   \end{tikzpicture}
+  \end{adjustbox}
+  \end{center}
+  \small
+  \begin{tabularx}{\linewidth}{@{}lY@{}}
+    \textbf{Workspace task} & The coordinator calls a scoped Python tool registry for files and scratchpad notes.\\
+    \textbf{Local services} & Streamlit and llama-server bind to loopback. ChromaDB and SQLite persist to disk.\\
+    \textbf{Model} & Qwen2.5-Coder-7B-Instruct Q4\_K\_M GGUF on the RTX 4070 laptop.\\
+  \end{tabularx}
 \end{frame}
 
-\begin{frame}{Conclusion}
-  \slidepurpose{Close on the core value and evidence}{Closure}
-  \begin{alertblock}{Key Takeaway}
-    By merging multi-agent orchestration with direct preference learning, we transform a generic LLM into an autonomous digital twin tailored precisely to the user's habits.
-  \end{alertblock}
-  \vspace{0.3cm}
+\begin{frame}[t]{Interface and request modes}
   \small
-  \begin{itemize}
-    \item \texttt{Combines RAG, OCR, and RL natively.}
-    \item \texttt{Preserves privacy by operating completely locally.}
-    \item \texttt{Lays the groundwork for predictive task execution.}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabularx}{\linewidth}{@{}lY@{}}
+    \toprule
+    \textbf{Mode} & \textbf{What happens} \\
+    \midrule
+    Chat & Conversation history goes to the local model. \\
+    Ask documents & Retrieve passages from indexed uploads and show their file and page. \\
+    Workspace task & Plan and execute an explicitly requested workspace operation. \\
+    Auto & LinUCB chooses chat or document search using the latest saved rating for each rated response. \\
+    \bottomrule
+  \end{tabularx}
+  \medskip
+  \begin{block}{What the interface shows}
+    Conversation, expandable sources, and feedback appear alongside an activity pane
+    for routing, retrieval, and tool results. Activity is scoped to the session.
+  \end{block}
+  \captionline{Auto uses Chat when the document index is empty.}
+\end{frame}
+
+\section{Implementation}
+
+\begin{frame}[t]{From upload to searchable text}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \stepnote{1.\ Extract}{
+        PyMuPDF reads the PDF text layer. Image-only PDF pages are rendered at
+        300 dpi for Tesseract. Uploaded images use the same OCR engine.}
+      \stepnote{2.\ Preserve provenance}{
+        Store the source name, page number, and content hash. Tesseract runs locally
+        with English and French language data.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \stepnote{3.\ Chunk}{
+        Normalize whitespace while retaining the original facts. Default chunks are
+        up to 512 characters with 64 characters of overlap.}
+      \stepnote{4.\ Index}{
+        Embed chunks with all-MiniLM-L6-v2 through ONNX. ChromaDB stores
+        vectors, text, and metadata under deterministic chunk IDs.}
+    \end{column}
+  \end{columns}
+  \captionline{A page-aware chunk ID combines the file hash, page, and chunk number. Re-indexing unchanged content updates the same IDs.}
+\end{frame}
+
+\begin{frame}[t]{Retrieval, generation, and citations}
+  \begin{center}
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{tikzpicture}[node distance=0.43cm]
+    \node[nodebox] (query) {One query\\embedding};
+    \node[nodebox,right=of query] (candidates) {Vector and phrase\\candidates};
+    \node[nodebox,right=of candidates] (ranking) {Re-rank and take\\three passages};
+    \node[activebox,right=of ranking] (answer) {Qwen answer\\with sources};
+    \draw[flow] (query)--(candidates);
+    \draw[flow] (candidates)--(ranking);
+    \draw[flow] (ranking)--(answer);
+  \end{tikzpicture}
+  \end{adjustbox}
+  \end{center}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \stepnote{Ranking}{The weighted score blends cosine similarity (55\%), word coverage (25\%), and phrase matches (20\%). Exact phrases can surface pages missed by dense search.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \stepnote{Answering}{The prompt contains full passages with file and page metadata. It requests an explicit missing-evidence response when the passages cannot support an answer.}
+    \end{column}
+  \end{columns}
+  \captionline{The source panel exposes retrieved evidence. Citation correctness still requires comparison with the source.}
+\end{frame}
+
+\begin{frame}[t]{Workspace actions and preference capture}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Workspace task}
+        \begin{itemize}\setlength\itemsep{0.42em}
+          \item Qwen proposes a structured plan.
+          \item The executor calls an approved file or note tool.
+          \item The critic reviews tool results. The activity pane shows the trace.
+        \end{itemize}
+      \end{block}
+      \captionline{Paths are checked against the workspace. File creation preserves existing files. Scratchpad notes last until the app process stops.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Feedback}
+        \begin{itemize}\setlength\itemsep{0.42em}
+          \item SQLite stores the request, response, rating, and correction.
+          \item Auto uses ratings to learn the choice between chat and retrieval.
+          \item Corrected responses export as JSONL preference pairs.
+        \end{itemize}
+      \end{block}
+      \captionline{Each pair contains the prompt, the preferred correction, and the original response.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{Verification}
+
+\begin{frame}[t]{Current retrieval and OCR results}
+  \small
+  \renewcommand{\arraystretch}{1.20}
+  \begin{tabularx}{\linewidth}{@{}l l Y@{}}
+    \toprule
+    \textbf{Measure} & \textbf{Observed} & \textbf{Conditions} \\
+    \midrule
+    Retrieval Hit@1 & 26/30 (86.7\%) & Repository questions; current ONNX ranking \\
+    Retrieval Hit@5 & 30/30 (100\%) & Expected source appears in the top five \\
+    Mean retrieval time & 201\,ms & One local run; retrieval only \\
+    Evidence overlap & 63.3\% & Gold-answer token overlap proxy \\
+    OCR character error rate & 0.0\% (2 images) & Generated raster fixtures with reference text \\
+    \bottomrule
+  \end{tabularx}
+  \medskip
+  \begin{block}{What remains to measure}
+    Citation support and answer accuracy on held-out documents, plus OCR error
+    rate across representative real handwriting and scan conditions.
+  \end{block}
+  \captionline{The app displays up to three retrieved sources. Hit@5 characterizes the benchmark, while answer quality needs a separate evaluation.}
+\end{frame}
+
+\begin{frame}[t]{End-to-end rehearsal}
+  \small
+  \renewcommand{\arraystretch}{1.33}
+  \begin{tabularx}{\linewidth}{@{}lY@{}}
+    \toprule
+    \textbf{Check} & \textbf{Observed result} \\
+    \midrule
+    PDF question & Qwen found the academic supervisor on page 1 of the presentation. \\
+    Scan question & Qwen answered from a JPEG and a French raster-only PDF page with file and page citations. \\
+    Missing evidence & Qwen reported that the answer was absent from the notes. \\
+    Workspace task & The agent created a new file with the requested contents. \\
+    Fresh process & The document index, routing feedback, and preference export remained usable. \\
+    Cold start & The Windows launcher started both services on their loopback ports. \\
+    \bottomrule
+  \end{tabularx}
+  \captionline{The rehearsal used the real presentation PDF and generated image fixtures. It ran with the inference GGUF.}
+\end{frame}
+
+\begin{frame}[t]{Live demo}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \stepnote{Chat}{Send a short question and show the local reply and activity.}
+      \stepnote{Ask documents}{Upload the deck and ask for the academic supervisor. Open the page 1 source, then ask for a missing fact.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \stepnote{Workspace task}{Create a fresh text file with a specified value. Check the activity and open the resulting file.}
+      \stepnote{Feedback}{Save a correction and export preferences. Show the prompt and the preferred and original responses.}
+    \end{column}
+  \end{columns}
+  \begin{block}{Optional OCR demonstration}
+    Use a prepared scan with a reference transcription so the audience can check the cited answer.
+  \end{block}
+\end{frame}
+
+\begin{frame}[t]{Conclusion and next checks}
+  \begin{block}{Delivered}
+    One local Windows app for chat, cited document answers, OCR, scoped workspace
+    tasks, feedback export, and automatic routing between chat and documents.
+  \end{block}
+  \medskip
+  \begin{itemize}\setlength\itemsep{0.6em}
+    \item Measure OCR on representative notes and evaluate claim-level citation support.
+    \item Compare live routing with a fixed policy on held-out interactions.
+    \item Collect genuine preferences and evaluate a trained adapter against the base model.
   \end{itemize}
-  \centering
   \vfill
-  \Large Thank you --- Questions?
+  {\large\color{Accent}Questions}
+\end{frame}
+
+\appendix
+\section{Technical appendix}
+
+\begin{frame}[t]{Appendix: How the metrics were measured}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \stepnote{Retrieval}{Hit@$k$ counts questions for which the expected source appears in the first $k$ retrieved chunks. Timings exclude OCR and model generation.}
+      \stepnote{Evidence overlap}{The benchmark compares reference-answer words with retrieved evidence. Evaluating factual support in generated text is future work.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \stepnote{OCR}{CER is $(S+D+I)/N$, where $N$ counts reference characters. The image evaluator records the transcription, CER, and processing time.}
+      \stepnote{Workspace}{Archived tests call preselected tools. The local rehearsal checks planning, tool invocation, and the resulting file.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{Appendix: Routing and adapter evidence}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Archived bandit simulation}
+        \small
+        Over 500 synthetic steps, LinUCB reached 94\% final-window accuracy.
+        Thompson Sampling accumulated 91.18 regret versus 452.56 for random,
+        a 79.9\% reduction in this simulation.
+      \end{block}
+      \captionline{The live check proves that persisted ratings can affect route choice after restart. It does not estimate live accuracy or regret.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{DPO dry run}
+        \small
+        Synthetic log probabilities produced a loss change of 0.546 to 0.442
+        and a final reward margin of $+0.587$.
+      \end{block}
+      \captionline{The 5.98\,GB VRAM budget is an estimate. Actual LoRA weights, measured VRAM, and held-out win rate still require a training run.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{Appendix: Reproduce the local checks}
+  \small
+  \renewcommand{\arraystretch}{1.33}
+  \begin{tabularx}{\linewidth}{@{}lY@{}}
+    \toprule
+    \textbf{Entry point} & \textbf{Purpose} \\
+    \midrule
+    \texttt{scripts/run\_local.py} & Start local llama-server and Streamlit. \\
+    \texttt{scripts/check\_local.py} & Check the app in two processes with an isolated index and feedback database. \\
+    \texttt{eval.run\_eval --suite rag --rag-local} & Run the 30-question corpus with ONNX embeddings. \\
+    \texttt{eval.run\_eval --suite ocr --ocr-images} & Measure Tesseract on images listed in a reference manifest. \\
+    \bottomrule
+  \end{tabularx}
+  \captionline{Setup and command arguments are in the repository README. The five-minute presenter script is in \texttt{docs/DEMO.md}.}
 \end{frame}
 
 \end{document}

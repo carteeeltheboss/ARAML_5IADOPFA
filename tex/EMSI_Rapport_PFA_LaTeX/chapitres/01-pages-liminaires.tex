@@ -1,0 +1,43 @@
+\chapitrelibre[Déclaration d'Authenticité]{\surl{Déclaration d'Authenticité}}
+\begin{surligne}
+Nous, soussignés, déclarons que les travaux techniques et les résultats attribués à l'équipe dans ce rapport correspondent aux éléments documentés dans le dépôt du projet. Les sources scientifiques et techniques sont indiquées dans la bibliographie.
+
+Un outil d'intelligence artificielle générative a été utilisé pour assister la rédaction et la structuration du manuscrit à partir du code, du README, de la présentation et des comptes rendus d'évaluation. La relecture, la validation des informations et la signature de la déclaration relèvent des auteurs.
+
+\bigskip
+{\small\begin{tabularx}{\linewidth}{|*{3}{>{\centering\arraybackslash}X|}}
+\hline
+\textbf{Étudiant(e) 1}\newline\etudiantun\newline\newline Signature :\vspace{2cm} &
+\textbf{Étudiant(e) 2}\newline\etudiantdeux\newline\newline Signature :\vspace{2cm} &
+\textbf{Date :} \underline{\hspace{2.4cm}}\newline\newline\newline Signature :\vspace{2cm}\\\hline
+\end{tabularx}}
+\end{surligne}
+
+\chapitrelibre{Remerciements}
+Nous remercions notre encadrante pédagogique, Mme Kaoutar Karboub, pour son accompagnement dans le cadre du projet de fin d'année. Nous remercions également l'équipe pédagogique de l'EMSI pour les enseignements mobilisés en conception logicielle, intelligence artificielle et gestion de projet.
+
+\chapitrelibre[Résumé / Abstract]{Résumé}
+\textbf{Mots-clés :} assistant local · recherche documentaire · OCR · bandit contextuel · préférences
+
+\smallskip{\color{emsibleu}\hrule height 0.6pt}
+
+Personal Assistant MARL est un prototype d'assistant personnel qui réunit la conversation, la recherche dans des documents privés et l'exécution de tâches limitées à un espace de travail. La difficulté consiste à produire une réponse utile à partir d'un fichier tout en permettant à l'utilisateur de retrouver la page qui la justifie. Le projet vise également à exploiter les évaluations de l'utilisateur tout en conservant les traitements et le stockage sur le poste.
+
+L'application Streamlit fonctionne sous Windows avec Qwen2.5-Coder-7B-Instruct servi par llama-server. PyMuPDF extrait le texte natif des PDF et Tesseract traite les pages numérisées ainsi que les images. Les passages indexés dans ChromaDB sont classés à partir de signaux vectoriels et lexicaux. Le mode automatique utilise LinUCB pour choisir entre conversation et recherche documentaire. Un mode distinct permet la planification, l'exécution et la vérification d'actions sur les fichiers et les notes. SQLite conserve les évaluations et les corrections, exportables en paires de préférences.
+
+Sur trente questions du dépôt, la source attendue est retrouvée au premier rang dans vingt-six cas et parmi les cinq premiers dans les trente cas. L'OCR a obtenu un taux d'erreur de caractères nul sur deux images générées. Un essai en deux processus a vérifié la réutilisation de l'index et des retours après redémarrage. L'évaluation de l'écriture manuscrite réelle, la mesure de l'appui factuel des réponses et l'entraînement de l'adaptateur DPO restent à mener.
+
+\vspace{1.2cm}
+\begin{otherlanguage}{english}
+{\centering\bfseries\fontsize{20}{25}\selectfont Abstract\par}
+\vspace{0.5cm}
+\textbf{Keywords:} local assistant · document retrieval · OCR · contextual bandit · user preferences
+
+\smallskip{\color{emsibleu}\hrule height 0.6pt}
+
+Personal Assistant MARL is a local prototype for conversation, document question answering, and workspace tasks. The project asks how an assistant can turn personal files into verifiable evidence and act within a limited workspace on a laptop. It also investigates how explicit ratings can inform mode selection while keeping the runtime and its stores on the user's computer.
+
+The Windows prototype uses Streamlit and serves Qwen2.5-Coder-7B-Instruct through llama-server. PyMuPDF extracts PDF text, and Tesseract recognizes images and image-only PDF pages. The ingestion pipeline stores page-aware chunks in ChromaDB. Retrieval combines vector similarity and lexical evidence before passing passages to the model. LinUCB selects between conversation and document search in automatic mode. Workspace operations use a separate planner, executor, and critic. Ratings and edited answers are saved in SQLite and can be exported as preference pairs.
+
+On the repository's thirty retrieval questions, the expected source ranked first for twenty-six questions and appeared in the top five for all thirty. Tesseract produced zero character errors on two generated reference images. A two-process rehearsal confirmed that the document index and feedback remained usable after restart. These checks establish that the tested components work together. Representative handwriting evaluation, claim-level citation assessment, and training and evaluation of a DPO adapter remain open.
+\end{otherlanguage}

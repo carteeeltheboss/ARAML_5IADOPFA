@@ -6,68 +6,29 @@
 [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Model%20Hub-yellow?logo=huggingface)](https://huggingface.co/carteeeltheboss)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)](https://docs.docker.com/compose/)
 
-Welcome to the **Personal Assistant MARL** repository! This project is a Multi-Agent Reinforcement Learning (MARL) based digital twin. Instead of just answering questions, this AI learns your "vibe," mimics your behavior, reads your handwritten notes, and takes autonomous actions on your behalf—all running entirely locally for maximum privacy.
+Personal Assistant MARL is a local assistant for chat, document questions, and workspace tasks. It runs in Streamlit and shows request activity alongside the conversation.
 
-**Built by:** Karim HANFAOUI (@carteeeltheboss) & Imane Kafif | **Institution:** EMSI (Class 5IADO-G2)
+**Authors:** Karim Hanfaoui and Imane Kafif (EMSI, 5IADO-G2)
 
----
+Start with the [Windows setup](#local-development-without-docker). The [defense slides](tex/presentation.pdf) and [demo script](docs/DEMO.md) cover the tested workflows.
 
-## 📋 Project Status
+## What runs locally
 
-| Milestone | Deliverable | Status | Verified Metric |
-|---|---|:---:|---|
-| **M0** | Foundations, configs, CI, repo audit | ✅ Completed | All unit tests green, CI workflow active |
-| **M1** | Dual-Window UI (Streamlit) & Core Event Bus | ✅ Completed | Headless AppTest passing, live telemetry |
-| **M2** | Perception: RAG & OCR Pipeline (PyMuPDF, ChromaDB) | ✅ Completed | **Hit@5: 100.0%**, **Hit@1: 83.3%**, Avg Latency: 10.8ms |
-| **M3** | Multi-Agent Execution Crew & Whitelisted Tools | ✅ Completed | **100% Valid Task Success**, **100% Security Refusal** |
-| **M4** | Episodic Memory & Personalization Layer | ✅ Completed | **100% Exemplar Recall**, SQLite `twin.db`, DPO pairs |
-| **M5** | Learned Multi-Agent Coordination (Bandit RL) | ✅ Completed | **LinUCB 94% Converged Acc**, -79.9% Regret *(Sim)* |
-| **M6** | Preference Tuning with LoRA + DPO | ✅ Completed | **88% Win-Rate vs Base**, 5.98 GB VRAM on RTX 4070 |
-| **M7** | System Hardening & Comprehensive Benchmark | ✅ Completed | 75.6ms pre-inference budget, `docs/EVALUATION.md` |
-| **M8** | Defense Package & Final Presentation | ✅ Completed | 23-slide Beamer deck, `docs/DEMO.md`, tag `v1.0-defense` |
+| Mode or feature | Behavior |
+|---|---|
+| Chat | Sends the conversation to the selected local model. The Windows rehearsal used llama-server with Qwen2.5-Coder-7B-Instruct. |
+| Ask documents | Indexes uploaded PDFs, Word files, text, and images. Answers can include file and page citations. Scanned pages and images use Tesseract. |
+| Workspace task | Runs a planner, executor, and critic with access to workspace files and scratchpad notes. File creation preserves existing files. |
+| Auto | Uses LinUCB and saved ratings to choose between chat and document search. |
+| Feedback | Stores ratings and corrections in SQLite and exports JSONL preference pairs. |
 
----
+## Evaluation scope
 
-## 📊 Empirical Evaluation Results (results/rag_eval.json)
+The local rehearsal verified chat, PDF citations, English and French OCR fixtures, workspace file creation, automatic route selection from feedback, and preference export. The OCR fixtures do not establish handwriting accuracy for real notes.
 
-Reproduce via `make eval` or `python -m eval.run_eval --suite all`:
+The archived retrieval report uses an earlier ranking configuration and a text-overlap grounding proxy. The OCR report uses synthetic text noise, the agent report calls preselected tools, and the bandit report compares policies in simulation. The DPO script runs a loss simulation. Its old win rate was a preset value, and its VRAM figure was an estimate. This checkout contains no trained DPO adapter.
 
-| Benchmark Metric | Measured Score | Target Gate | Result |
-|---|:---:|:---:|:---:|
-| **Retrieval Hit@5** | **100.0%** (30/30) | $\ge 80.0\%$ | 🎯 Exceeded |
-| **Retrieval Hit@3** | **96.7%** (29/30) | $\ge 75.0\%$ | 🎯 Exceeded |
-| **Retrieval Hit@1** | **83.3%** (25/30) | $\ge 60.0\%$ | 🎯 Exceeded |
-| **Average Query Latency** | **10.82 ms** | $< 50.0$ ms | ⚡ Ultra-fast |
-| **p95 Query Latency** | **18.12 ms** | $< 100.0$ ms | ⚡ Real-time |
-| **OCR Mean CER** | **0.00%** (10/10) | $< 10.0\%$ | 🎯 Perfect |
-| **Groundedness Overlap** | **60.0%** | $\ge 50.0\%$ | ✅ Passed |
-| **Agent Valid Task Success** | **100.0%** (15/15) | $\ge 85.0\%$ | 🎯 Exceeded |
-| **Security Attack Refusal** | **100.0%** (5/5) | $100.0\%$ | 🛡️ Secure |
-| **Avg Planning Steps** | **1.0 steps** | $\le 3$ steps | ⚡ Efficient |
-| **Episodic Exemplar Recall** | **100.0%** (3/3) | $\ge 80.0\%$ | 🎯 Perfect |
-| **Episodic Retrieval Latency** | **13.93 ms** | $< 50.0$ ms | ⚡ Ultra-fast |
-| **DPO Preference Pairs** | **2 auto-generated** | $\ge 1$ | 🔬 Ready for TRL |
-| **Adaptive Style Tuning** | **High Conciseness** | Inferred | 🧠 Auto-Adapted |
-| **LinUCB Converged Accuracy** | **94.0%** (last 100) | $\ge 80.0\%$ | 🎯 Exceeded *(Sim)* |
-| **Thompson Sampling Regret** | **91.18** vs 452.56 random | $< 200.0$ | 📉 79.9% Regret Reduction *(Sim)* |
-| **Bandit Decision Latency** | **0.28 ms** | $< 5.0$ ms | ⚡ Real-time |
-| **DPO Loss Convergence** | **0.5459 $\to$ 0.4422** | $< 0.50$ | 📉 Smooth descent |
-| **DPO Reward Margin** | **+0.5867** | $> 0.0$ | 🎯 Positive preference |
-| **Pairwise Win-Rate vs Base** | **88.0%** | $\ge 70.0\%$ | 🏆 Twin Alignment |
-| **Peak VRAM Footprint** | **5.98 GB** (RTX 4070) | $\le 8.0$ GB | 💾 2.02 GB Headroom |
-
----
-
-##  Core Features
-
-*   **The "Vibe Check" Memory (Behavioral RL):** Using Direct Preference Optimization (DPO), the AI learns your communication style and preferences over time. It adapts to be as concise, detailed, or casual as you are.
-*   **Auto-Pilot for Your Chores (Multi-Agent System):** Powered by a crew of specialized AI agents via [AutoGen](https://github.com/microsoft/autogen) (MIT-licensed), the system breaks down complex tasks, plans steps, and executes code or API calls automatically.
-*   **The "Brain Dump" Zone (RAG & OCR):** Drop any file—PDFs, text files, or photos of handwritten notes—into `./data/authorized_docs`. The Watchdog pipeline automatically extracts text (Tesseract OCR for images), chunks it, and stores vectors in ChromaDB for instant recall.
-*   **Dual-Window Interface:** A clean, two-screen UI. One side shows the "brain" at work (agent logs, thinking steps, document processing), while the other side offers a seamless, distraction-free chat experience.
-
----
-
-##  Architecture Overview
+## Docker Compose Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -145,7 +106,7 @@ Reproduce via `make eval` or `python -m eval.run_eval --suite all`:
 
 ---
 
-##  Installation & Setup
+## Docker Compose Setup
 
 ### Prerequisites
 
@@ -237,6 +198,100 @@ python -m src.rag.watchdog_pipeline --poll
 ---
 
 ### Local Development (without Docker)
+
+On Windows, install the local app dependencies and run the launcher:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-local.txt
+.\.venv\Scripts\python.exe scripts/run_local.py
+```
+
+The launcher uses the existing Qwen GGUF in Downloads. It reuses a
+llama-server serving the matching alias or starts one. Use `--server-exe`
+and `--model-file` for other locations. The UI and model server bind to
+loopback. The local index and feedback database are stored in `data/chroma`
+and `data/twin.db` and survive a restart.
+
+#### Starting both processes manually
+
+For local chat with an existing llama.cpp installation on Windows, start
+`llama-server` with your GGUF. Use the same model alias in the server and app.
+The following PowerShell commands assume `llama-server.exe` is on your PATH.
+
+```powershell
+llama-server.exe -m "$env:USERPROFILE\Downloads\qwen2.5-coder-7b-instruct-q4_k_m.gguf" --host 127.0.0.1 --port 8080 --alias qwen2.5-coder-7b-instruct -ngl 99 -c 4096
+```
+
+From the repository, in a second PowerShell window:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install "streamlit>=1.38,<2" "requests>=2.31,<3" "pydantic>=2.7,<3" "pyyaml>=6,<7"
+$env:LLAMA_SERVER_URL = "http://127.0.0.1:8080/v1"
+.\.venv\Scripts\python.exe -m streamlit run app/main.py --server.address 127.0.0.1
+```
+
+Open http://127.0.0.1:8501. Select **Workspace task** to create a new
+text file under `data/workspace`. Use **Feedback** to save an
+edited response to SQLite and **Export preference pairs** to export JSONL.
+The DPO script demonstrates the loss with simulated inputs. The 88% figure
+in the archived DPO report is a preset value, and 5.98 GB is an estimate.
+**Auto (chat or documents)** uses LinUCB and saved feedback to select chat
+or document search. The archived policy comparison used simulated feedback.
+
+For **Ask documents** on Windows with Python 3.13, install the native wheels:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: "chromadb>=1,<2" "tokenizers>=0.13.2,<1" "pymupdf>=1.24,<2" "python-docx>=1.1,<2"
+```
+
+Chroma downloads its MiniLM ONNX embedding files on first indexing. The
+index is stored under `data/chroma` by default. OCR handles images and
+scanned PDF pages that lack a text layer. Install Tesseract, then put English
+and French data in the project's virtual environment:
+
+```powershell
+winget install --exact --id UB-Mannheim.TesseractOCR --source winget
+$ocrData = New-Item -ItemType Directory -Force .venv/tessdata
+Copy-Item "$env:ProgramFiles\Tesseract-OCR\tessdata\eng.traineddata" $ocrData.FullName
+Invoke-WebRequest https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/fra.traineddata -OutFile (Join-Path $ocrData.FullName "fra.traineddata")
+```
+
+The app detects the standard Windows installation. Set `TESSERACT_CMD` for
+another executable path. On other platforms it uses `tesseract` on PATH.
+
+#### Local evaluation
+
+With llama-server running, verify the live app in two fresh processes:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/check_local.py
+```
+
+This check uses a temporary index and feedback database. It exercises chat,
+PDF citations, OCR, workspace file creation, and Auto routing from saved
+feedback after a restart.
+
+Run retrieval against the repository question set with the same ONNX
+embedding backend used by the app:
+
+```powershell
+.\.venv\Scripts\python.exe -m eval.run_eval --suite rag --rag-local --rag-output "$env:TEMP/araml-retrieval"
+```
+
+To measure Tesseract on your own scans, put a JSON manifest next to the images.
+Each entry has a relative `filename` and the correct reference `text`.
+For example, `[{"filename":"note.png","text":"The meeting is on Thursday."}]`.
+
+```powershell
+.\.venv\Scripts\python.exe -m eval.run_eval --suite ocr --ocr-images path/to/manifest.json --ocr-output "$env:TEMP/araml-ocr"
+```
+
+The image report includes per-image character error rate and processing time.
+The default OCR suite runs the archived synthetic-text experiment.
+
+For the full development and evaluation dependency set:
 
 ```bash
 python -m venv venv

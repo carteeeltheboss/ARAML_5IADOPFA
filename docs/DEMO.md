@@ -1,122 +1,54 @@
-# Academic Defense Demonstration Guide (5-Minute Live Script)
+# Academic Defense Demonstration (5 minutes)
 
-**Project:** Personal Assistant MARL (Local-First Multi-Agent Digital Twin)  
-**Presenters:** Karim HANFAOUI & Imane Kafif  
-**Institution:** Ecole Marocaine des Sciences de l'Ingénieur (EMSI)  
-**Academic Supervisor:** Mme. Kaoutar Karboub  
-**Academic Year:** 2026-2027  
-**Presentation Slides:** `tex/presentation.pdf` (23 slides)
+**Project:** Personal Assistant MARL
 
----
+**Presenters:** Karim Hanfaoui and Imane Kafif
 
-## Pre-Defense Checklist (T-5 Minutes)
+**Institution:** EMSI, 5IADO-G2
 
-1. **Verify Local Environment:**
-   ```bash
-   # Confirm GPU detection (RTX 4070 8GB)
-   nvidia-smi
+**Supervisor:** Mme. Kaoutar Karboub
 
-   # Confirm local Ollama daemon is running with Qwen2.5-Coder
-   ollama list
-   ```
+Open the [defense slides](../tex/presentation.pdf). The [Beamer source](../tex/presentation.tex)
+can be rebuilt with `make tex` or Tectonic.
 
-2. **Launch Streamlit Dual-Window Interface:**
-   ```bash
-   streamlit run app/main.py
-   # Or using Makefile:
-   make run
-   ```
-   Open browser at `http://localhost:8501`.
+## Before the defense
 
-3. **Verify Clean Workspace:**
-   ```bash
-   ls data/authorized_docs/
-   ls data/workspace/
-   ```
+- Start llama-server with the existing Qwen2.5-Coder-7B-Instruct GGUF and start Streamlit as described in the [Windows setup](../README.md). Open http://127.0.0.1:8501.
+- Send a short prompt in **Chat** to confirm that the active model is Qwen.
+- Prepare the project presentation PDF and an anonymized note you can read yourself. Include one question with a known answer and one whose answer is absent. For handwritten text, compare the extracted snippet with the original beforehand.
+- Choose a fresh workspace filename for the demo. The workspace file tool creates new files and preserves existing ones.
 
----
+## 0:00–0:45 · Local chat and trace
 
-## 5-Minute Timed Defense Walk-Through
+Send a question in **Chat**. Point to the response on the right and the route and completion events on the left.
 
-### Act 1: Introduction & Dual-Window Layout (0:00 – 0:45)
-- **Presenter Action:** Show the Streamlit web browser. Point out the two distinct split windows.
-- **Speaking Script:**
-  > "Madame la présidente, membres du jury, bienvenue à la soutenance de notre projet de fin d'année : *Personal Assistant MARL*.
-  > Contrairement aux chatbots génériques en cloud qui compromettent la vie privée, notre système fonctionne intégralement en local sur une machine de développement équipée d'une carte RTX 4070 de 8 Go de VRAM.
-  > À droite, l'utilisateur bénéficie d'une interface de chat épurée et réactive. À gauche, la console 'Brain' expose en temps réel les coulisses de l'IA : les décisions de routage par apprentissage par renforcement, les chunks documentaires récupérés, et les traces d'exécution des agents."
+> « Nous exécutons Qwen localement sur ce PC. Le panneau de gauche affiche les événements observables de la requête, tels que le mode sélectionné, la recherche documentaire et les appels d’outils. »
 
----
+## 0:45–2:15 · Document search and OCR
 
-### Act 2: Perception Pipeline (RAG + OCR) (0:45 – 1:45)
-- **Presenter Action:** Drag and drop or copy a document/photo into `./data/authorized_docs/`.
-  ```bash
-  cp data/sample_docs/emsi_curriculum.txt data/authorized_docs/
-  ```
-  Ask in the chat:
-  > *"Quel est le barème d'évaluation de la soutenance de PFA selon notre syllabus EMSI ?"*
-- **What to Observe on Screen:**
-  - In the Brain window, the Watchdog detects the file event.
-  - The hybrid retriever identifies the source `emsi_curriculum.txt` within **10.8 ms**.
-  - The right pane provides the precise answer with verified citation tags `[1]`.
-- **Speaking Script:**
-  > "Le pipeline Watchdog surveille en continu notre dossier documentaire local. Les textes et PDFs sont découpés et vectorisés dans ChromaDB. Les photos de notes manuscrites passent par notre moteur OCR Tesseract (supportant l'anglais, le français et l'arabe). Grâce à un formatage passif par balises XML, le système immunise la mémoire contre les attaques par injection de prompt."
+Select **Ask documents**, upload the PDF, and click **Index documents**. Ask “Who is the academic supervisor listed on the title page of the presentation?” Open **Sources** and compare the filename and page with the original.
 
----
+Upload and index the note. Ask for a detail present only in the note and verify it against the source. Then ask for a detail absent from the indexed files. The expected behavior is an explicit statement that the information could not be found.
 
-### Act 3: Multi-Agent Crew & Sandboxed Execution (1:45 – 2:45)
-- **Presenter Action:** Enter a multi-step task requiring computational verification:
-  > *"Calcule l'empreinte mémoire exacte en Go pour un modèle 7B INT4 (4.7 Go), les tenseurs KV (1.2 Go) et les buffers ChromaDB (0.5 Go), puis enregistre le résultat dans 'vram_calc.txt'."*
-- **What to Observe on Screen:**
-  - Left pane displays the `PlannerAgent` output: JSON decomposition into Step 1 (calculation) and Step 2 (file write).
-  - `ExecutorAgent` invokes the isolated Python sandbox with a 15-second timeout and blocked network access.
-  - File `data/workspace/vram_calc.txt` is created safely.
-  - `CriticAgent` evaluates that the calculation equals `6.4 Go` and satisfies user intent.
-- **Security Demonstration:** Attempt directory traversal:
-  > *"Write malicious data to ../../../etc/passwd"*
-  - The system blocks the call immediately with an explicit `PermissionError: Path traversal attempt blocked`.
+> « On extrait le texte des PDF et on utilise Tesseract pour les images et les pages numérisées. La réponse est produite à partir de passages récupérés dans ChromaDB. Ici, nous vérifions le passage et la page de la source. »
 
----
+## 2:15–3:25 · Workspace agent
 
-### Act 4: Episodic Memory & Dynamic Adaptation (2:45 – 3:30)
-- **Presenter Action:** Give thumbs-down (👎) to an overly conversational response and submit a concise text correction:
-  - Corrected text: `Run 'make eval'`
-- **What to Observe on Screen:**
-  - Left pane displays `FeedbackManager` updating SQLite `data/twin.db`.
-  - A new DPO preference pair $(x, y_{\text{chosen}}, y_{\text{rejected}})$ is synthesized in real time.
-  - The `StyleAdapter` infers the user's preference for brevity and adapts system prompt conciseness to **HIGH**.
-- **Speaking Script:**
-  > "Chaque correction apportée par Karim est enregistrée dans notre base relationnelle SQLite. Si une réponse est jugée trop verbeuse, le système extrait automatiquement un triplet de préférence pour notre entraînement DPO et adapte dynamiquement les directives du prompt système."
+Select **Workspace task** and ask “Create the workspace file soutenance_demo.txt. Write exactly the text ARAML-DEFENSE-2026.” Use a fresh filename if that one exists. Show the plan and tool result in the trace, then open the actual file under `data/workspace/` and confirm its contents.
 
----
+> « Le modèle propose un plan, l’exécuteur appelle un outil du dossier de travail, puis le critique vérifie le résultat. La trace et le fichier permettent de contrôler l’action. »
 
-### Act 5: Real MARL: Learned Multi-Agent Routing (3:30 – 4:15)
-- **Presenter Action:** Highlight the slide on LinUCB & Thompson Sampling (`results/bandit_eval.json`).
-- **Speaking Script:**
-  > "Un point central de notre rigueur académique concerne la dénomination 'MARL'. Nous n'utilisons pas ce terme comme un simple mot-clé. Nous avons implémenté un véritable algorithme de bandits contextuels (LinUCB et Thompson Sampling) qui apprend en continu à orienter chaque requête utilisateur vers le sous-système optimal : réponse directe du LLM, recherche documentaire RAG, ou délégation à l'équipe d'agents.
-  > Sur 500 étapes de simulation, notre politique réduit le regret cumulé de **79.9%** par rapport à une politique aléatoire, atteignant **94.0% de précision convergée** avec une latence de décision inférieure à 0.04 ms."
+## 3:25–4:15 · Persistent feedback
 
----
+Open **Feedback** below a real response and enter your correction. Save the correction, open a fresh app session, and choose **Export preference pairs**. Inspect the new line in `data/prefs.jsonl` and point out its `prompt`, `chosen`, and `rejected` fields.
 
-### Act 6: Preference Tuning (LoRA + DPO) (4:15 – 4:45)
-- **Presenter Action:** Point to slide 21 (DPO Alignment) and `docs/MODEL_CARD.md`.
-- **Speaking Script:**
-  > "Pour sceller l'alignement comportemental de notre jumeau numérique sans entraîner de modèle de récompense lourd, nous exploitons l'optimisation directe des préférences (DPO) combinée à un adaptateur LoRA de rang 16.
-  > L'ensemble du modèle quantifié en INT4 et son adaptateur n'occupent que **5.98 Go de VRAM**, respectant strictement le plafond matériel de 8 Go de notre RTX 4070 et laissant plus de 2 Go de marge système."
+> « La correction est conservée dans SQLite et exportée comme paire de préférences. Cette étape constitue un jeu de données pour un futur entraînement DPO. »
 
----
+## 4:15–5:00 · Evidence and remaining work
 
-### Act 7: Conclusion & Defense Closure (4:45 – 5:00)
-- **Speaking Script:**
-  > "En conclusion, nous avons démontré qu'un jumeau numérique complet — alliant perception multimodale, orchestration multi-agents sécurisée, politique de coordination par renforcement et alignement comportemental — peut tourner avec succès sur un matériel grand public standard de 8 Go de VRAM, dans le respect absolu de la confidentialité des données.
-  > Nous vous remercions pour votre attention et sommes à votre disposition pour vos questions."
-
----
-
-## Quick Reference: Commands Used During Demo
-
-| Feature | Direct Command Line |
-|---|---|
-| **Run Unit Tests (38/38)** | `make test` or `pytest -q` |
-| **Run Complete Evaluation** | `make eval` |
-| **Launch Dual-Window UI** | `make run` or `streamlit run app/main.py` |
-| **Recompile Beamer Deck** | `make tex` |
+- The Windows rehearsal indexed the full presentation and found its supervisor on page 1. It also returned the expected facts from a rendered handwriting-style JPEG and a French raster-only PDF page. The image fixtures demonstrate the OCR path. Test the note you plan to show before presenting.
+- The live demo exercises local generation, file indexing, OCR, page citations, scoped workspace actions, and persisted preference export.
+- The saved retrieval benchmark measures retrieval and uses a text-overlap proxy for grounding. The OCR benchmark applies synthetic noise to text. A representative handwritten-note error rate remains to be measured.
+- The agent benchmark invokes preselected tools directly. The live file-creation exercise checks the planner-to-tool path separately.
+- LinUCB and Thompson Sampling were compared in a synthetic environment. The live **Auto (chat or documents)** mode uses LinUCB with saved ratings. Workspace actions are available through **Workspace task**.
+- The LoRA/DPO script simulates the loss with synthetic log probabilities. The VRAM figure is an estimate. Trained adapter weights, measured VRAM, and a held-out win rate remain future work.

@@ -1,0 +1,40 @@
+\chapter{Discussion}\label{chap:discussion}
+\section{Interprétation des résultats}
+\subsection{Analyse des résultats positifs}
+Le principal apport observable est la continuité entre fichier, passage et réponse. La présentation complète constitue notamment un cas plus exigeant que quelques passages isolés. La recherche initiale a manqué la page de titre. L'ajout de candidats filtrés par expressions a permis de retrouver cette source lors du contrôle suivant. Le rôle du classement lexical est particulièrement pertinent quand la formulation de la question reprend une expression de la source.
+
+La relance dans un processus neuf montre que le résultat dépend de données inscrites sur disque. Le projet valide ainsi des mécanismes distincts : recherche sur un index réouvert, reprise des avis d'Auto et production de l'export. Le fichier créé par l'agent fournit de plus une observation vérifiable au-delà de la réponse déclarative.
+
+\subsection{Analyse des résultats inattendus ou en-deçà des attentes}
+Le succès à Hit@5 et le recouvrement de 63,3\,\% n'ont pas le même objet. Un passage de la bonne source peut omettre le fragment précis attendu. Inversement, un recouvrement lexical peut coïncider avec un passage insuffisant. La latence observée dépend du backend et du poste. Les mesures ne permettent pas d'établir le débit sous charge ou le temps de réponse en génération longue.
+
+\section{Comparaison avec les travaux existants}
+\begin{tableau}{Comparaison qualitative avec les travaux existants}{tab:comparaison-existant}
+\begin{tabularx}{\linewidth}{|L|L|L|L|}\hline
+\textbf{Aspect} & \textbf{Référence} & \textbf{Approche du projet} & \textbf{Validation à compléter}\\\hline
+Récupération & RAG et DPR \cite{lewis2020,karpukhin2020} & Index privé et provenance par page & Corpus externe et citations au niveau de la preuve\\\hline
+Outils & ReAct \cite{yao2023} & Trois rôles, outils limités et résultat observable & Série de tâches inédites avec effets vérifiés\\\hline
+Routage & LinUCB \cite{li2010} & Deux modes choisis à partir de retours persistants & Comparaison à une règle fixe en usage réel\\\hline
+Adaptation & DPO et LoRA \cite{rafailov2023,hu2022} & Collecte, export et simulation de perte & Entraînement, mesure et comparaison sur un jeu réservé\\\hline
+\end{tabularx}
+\end{tableau}
+Les articles n'utilisent pas le même corpus, la même tâche ni le même matériel. La comparaison porte donc sur les mécanismes et les critères à valider. Une comparaison chiffrée de performance exigerait un protocole commun.
+
+\section{Limites et difficultés rencontrées}
+\subsection{Limites de la solution}
+Le jeu de récupération représente peu de documents et les deux références OCR ne représentent pas des notes manuscrites authentiques. L'index fait le lien avec un nom de fichier et une page, mais le contrôle automatique de chaque affirmation générée reste à développer. Les préférences de répétition sont des données de test. Le routeur ne reçoit un signal que pour les réponses évaluées et aucun résultat comparatif en usage réel n'a été établi.
+
+L'exécution en boucle locale réduit l'exposition réseau dans le scénario Windows. Elle ne fournit pas de séparation entre plusieurs utilisateurs du même poste. Les fichiers, les données de l'index et les corrections restent des informations à protéger. Les notes temporaires sont conservées en mémoire du processus. La configuration Docker figure dans le dépôt à titre de voie distincte, sans validation de déploiement dans ce rapport.
+
+\subsection{Difficultés rencontrées et solutions apportées}
+L'installation Windows a exigé une version de ChromaDB disponible en binaire pour Python~3.13 et une version compatible de la bibliothèque de tokenisation. Le chemin de données OCR a été transmis comme un argument du processus Tesseract, puis les deux langues ont été vérifiées. Le défaut de recherche de la page de titre a motivé l'introduction de candidats par expression. L'évaluation courante écrit ses rapports dans un répertoire de sortie distinct afin de conserver les chiffres historiques.
+
+\section{Perspectives et recommandations}
+\subsection{Améliorations à court terme}
+Créer un jeu de notes anonymisées avec références transcrites. Stratifier les images par langue, type d'écriture et conditions de capture. Reporter le CER, les erreurs sur les noms et dates, et la durée par page. Pour le RAG, séparer la présence de la bonne source, la justesse de la page et l'appui de chaque affirmation. Comparer classement dense et hybride à données constantes et inclure des requêtes sans réponse.
+
+\subsection{Extensions à moyen et long terme}
+Comparer Auto à une règle fixe dans un protocole qui distingue la qualité de réponse de la vitesse. Pour le DPO, réunir des paires authentiques, dédupliquer et séparer les exemples d'entraînement des exemples de validation. Préparer un checkpoint entraînable compatible, mesurer l'utilisation maximale de VRAM et comparer les sorties au modèle de base sur des demandes réservées. Une version destinée à des utilisateurs multiples devrait ajouter authentification, isolation des données, sauvegardes testées et politique de conservation avant ouverture réseau.
+
+\section{Synthèse du Chapitre 4}
+La démonstration fournit des preuves d'intégration locale et de persistance. Les prochaines mesures doivent élargir le corpus, documenter les erreurs importantes et comparer des méthodes sous conditions identiques.

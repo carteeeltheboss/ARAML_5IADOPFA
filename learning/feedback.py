@@ -8,6 +8,7 @@ import json
 import logging
 import sqlite3
 import uuid
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -109,7 +110,7 @@ class FeedbackManager:
     def __init__(self, db_path: Path | str | None = None) -> None:
         self.db_path = Path(db_path or DEFAULT_DB_PATH)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        init_db(self.db_path)
+        init_db(self.db_path).close()
 
     def _get_connection(self) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self.db_path))
@@ -137,7 +138,7 @@ class FeedbackManager:
             metadata=metadata or {},
         )
 
-        with self._get_connection() as conn:
+        with closing(self._get_connection()) as conn, conn:
             conn.execute(
                 """
                 INSERT INTO interactions (id, timestamp, query, response, route, tools_used, latency_ms, metadata)
@@ -174,7 +175,7 @@ class FeedbackManager:
             corrected_text=corrected_text,
         )
 
-        with self._get_connection() as conn:
+        with closing(self._get_connection()) as conn, conn:
             # Check interaction exists
             cursor = conn.execute("SELECT query, response FROM interactions WHERE id = ?", (interaction_id,))
             row = cursor.fetchone()
@@ -213,6 +214,21 @@ class FeedbackManager:
 
         return rec
 
+    def routing_feedback(self) -> list[tuple[str, str, float, int]]:
+        """Return the latest rating for each chat or document response."""
+        with closing(self._get_connection()) as conn:
+            rows = conn.execute(
+                """
+                SELECT i.query, i.route, i.latency_ms, f.rating
+                FROM interactions AS i
+                JOIN feedback AS f ON f.rowid = (
+                    SELECT MAX(rowid) FROM feedback WHERE interaction_id = i.id
+                )
+                WHERE i.route IN ('direct', 'rag')
+                """
+            ).fetchall()
+        return [(row["query"], row["route"], row["latency_ms"], row["rating"]) for row in rows]
+
     def add_preference_pair(
         self,
         prompt: str,
@@ -229,7 +245,7 @@ class FeedbackManager:
             rejected=rejected.strip(),
             source=source,
         )
-        with self._get_connection() as conn:
+        with closing(self._get_connection()) as conn, conn:
             conn.execute(
                 """
                 INSERT INTO preference_pairs (id, interaction_id, prompt, chosen, rejected, source, created_at)
@@ -248,7 +264,7 @@ class FeedbackManager:
             query += " LIMIT ?"
             params = (limit,)
 
-        with self._get_connection() as conn:
+        with closing(self._get_connection()) as conn:
             cursor = conn.execute(query, params)
             rows = cursor.fetchall()
 
@@ -288,7 +304,7 @@ class FeedbackManager:
 
     def get_stats(self) -> dict[str, Any]:
         """Return aggregate telemetry on interactions, feedback, and preferences."""
-        with self._get_connection() as conn:
+        with closing(self._get_connection()) as conn:
             total_interactions = conn.execute("SELECT COUNT(*) FROM interactions").fetchone()[0]
             total_feedback = conn.execute("SELECT COUNT(*) FROM feedback").fetchone()[0]
             positive_feedback = conn.execute("SELECT COUNT(*) FROM feedback WHERE rating > 0").fetchone()[0]

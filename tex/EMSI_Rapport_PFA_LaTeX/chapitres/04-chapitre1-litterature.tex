@@ -1,0 +1,87 @@
+\chapter{Revue de Littérature}\label{chap:litterature}
+\begin{encadre}
+Ce chapitre distingue les mécanismes de récupération, de génération, d'exécution et d'apprentissage qui sous-tendent le prototype.
+\end{encadre}
+
+\section{Contexte théorique et fondements disciplinaires}
+\subsection{Concepts et définitions clés}
+\paragraph{Génération augmentée par récupération.}
+Le RAG associe un générateur à une mémoire externe interrogeable. Lewis et al. montrent comment introduire, dans la génération, des passages issus d'un index documentaire \cite{lewis2020}. Dans le prototype, cette idée prend la forme d'un pipeline applicatif. La récupération est indépendante de l'inférence Qwen, ce qui permet d'inspecter les passages proposés et de réindexer les documents sans entraîner le modèle.
+
+\paragraph{Recherche dense et lexicale.}
+Un encodeur produit un vecteur pour une question ou un passage. Les travaux sur DPR et Sentence-BERT illustrent respectivement la recherche de passages par représentation dense et l'encodage de phrases pour la comparaison sémantique \cite{karpukhin2020,reimers2019}. Un nom propre ou un identifiant peut néanmoins demander une correspondance littérale. Le projet combine la similarité, la couverture lexicale et la présence d'expressions. L'encodeur choisi, all-MiniLM-L6-v2, produit des vecteurs de dimension 384 \cite{minilm}.
+
+\paragraph{Reconnaissance optique.}
+L'OCR transforme l'image d'un texte en une suite de caractères \cite{tesseract}. Les PDF avec une couche de texte se prêtent d'abord à une extraction native \cite{pymupdf}. Un document mixte peut donc mobiliser les deux techniques selon la page. La reconnaissance subit l'effet du cadrage, du contraste et du type d'écriture. Les propriétés d'une police imitant l'écriture manuscrite ne représentent pas la variabilité de notes réelles.
+
+\subsection{Cadres théoriques mobilisés}
+\paragraph{Planifier et agir.}
+ReAct illustre l'intérêt de relier génération et observations d'outils \cite{yao2023}. Le projet utilise une décomposition distincte en trois rôles. Le planificateur propose une opération, l'exécuteur vérifie et appelle l'outil, et le critique examine les résultats. Ce découpage rend l'appel visible sans assimiler le texte d'un plan à une action effectivement exécutée.
+
+\paragraph{Apprentissage à partir d'une récompense ou d'une préférence.}
+LinUCB est un bandit contextuel qui associe à chaque action une récompense estimée et un terme d'exploration dépendant de l'incertitude \cite{li2010}. Dans Auto, les actions sont le dialogue et la recherche documentaire. Le signal est issu des évaluations enregistrées. Le nom MARL désigne le projet, tandis que l'apprentissage mis en service est celui du routeur contextuel. L'entraînement conjoint de plusieurs agents n'a pas été établi.
+
+DPO exploite des paires de réponses préférée et rejetée par rapport à un modèle de référence \cite{rafailov2023}. LoRA permet de définir des mises à jour de faible rang pour certains poids \cite{hu2022}. La présente version enregistre les paires et simule le comportement de la perte DPO. La qualité d'un adaptateur entraîné constitue une question expérimentale future.
+
+\begin{figure}[H]\centering
+\begin{tabularx}{0.94\linewidth}{|L|L|L|}\hline
+\textbf{Preuves} & \textbf{Actions} & \textbf{Préférences}\\\hline
+Document $\rightarrow$ passage $\rightarrow$ réponse & Demande $\rightarrow$ outil $\rightarrow$ résultat & Évaluation $\rightarrow$ décision future\\\hline
+\end{tabularx}
+\caption{Trois flux conceptuels étudiés dans le projet}\label{fig:cadre-theorique}
+\end{figure}
+
+\section{État de l'art}
+\subsection{Tableau comparatif des approches existantes}
+\begin{tableau}{Comparaison des approches existantes}{tab:comparaison-approches}
+\begin{tabularx}{\linewidth}{|L|L|L|L|}\hline
+\textbf{Source} & \textbf{Approche} & \textbf{Apport} & \textbf{Question pour le prototype}\\\hline
+Lewis et al. \cite{lewis2020} & Génération avec mémoire externe & Actualisation des sources & Une source retrouvée appuie-t-elle la réponse ?\\\hline
+DPR et Sentence-BERT \cite{karpukhin2020,reimers2019} & Représentations denses & Rapprochement de formulations différentes & Comment retrouver les noms et expressions rares ?\\\hline
+ReAct \cite{yao2023} & Génération alternée avec actions et observations & Utilisation de résultats externes & Comment borner les effets d'un appel d'outil ?\\\hline
+Li et al. \cite{li2010} & Bandit contextuel & Adaptation à un retour cumulé & Comment exploiter un retour partiel et peu fréquent ?\\\hline
+DPO et LoRA \cite{rafailov2023,hu2022} & Préférences et adaptation paramétrique & Base pour un ajustement ciblé & Quelles données et mesures permettent de conclure ?\\\hline
+\end{tabularx}
+\end{tableau}
+
+\subsection{Technologies et outils du domaine}
+Le serveur llama.cpp expose une interface HTTP et charge le GGUF Qwen documenté par son éditeur \cite{llama,qwen}. ONNX Runtime exécute l'encodeur et ChromaDB associe vecteurs, texte et métadonnées \cite{onnx,chroma}. SQLite fournit un stockage relationnel pour les demandes et leurs retours \cite{sqlite}. Streamlit sert l'interface et les contrôles de démonstration \cite{streamlit}. Les choix privilégient une installation vérifiable sur un poste et la possibilité d'auditer les échanges entre composants.
+
+\section{Analyse critique des travaux existants}
+\subsection{Points forts identifiés}
+L'index externe rend les informations documentaires révisables. Une représentation dense peut identifier des passages qui emploient un vocabulaire différent de celui de la question. L'exécution structurée donne accès à des résultats observables. Enfin, le bandit contextuel fournit une méthode légère pour faire évoluer un choix de mode sans modifier les poids du LLM.
+
+\subsection{Lacunes et axes d'amélioration}
+La pertinence d'une source et l'appui factuel d'une réponse sont deux mesures différentes. Les sorties OCR peuvent porter des erreurs sur des informations critiques telles qu'une date ou un code. Un modèle peut également produire un plan syntaxiquement valide qui n'est pas adapté au besoin. Ces constats motivent la conservation des preuves, des résultats d'outils et des corrections, ainsi que des évaluations distinctes par composant.
+
+\section{Positionnement du travail}
+Le rapport présente une intégration vérifiable de briques connues sur un poste local. Les contributions portent sur la coexistence de l'extraction PDF et de l'OCR, la traçabilité par page, la séparation des tâches à effet de bord, et la persistance du retour utilisateur. La valeur de l'intégration se teste dans des scénarios complets, en complément des mesures de récupération et de transcription.
+
+\begin{sectionspecifique}{ENT}{Entrepreneuriat et Innovation}
+\begin{surligne}
+\section{Analyse de la valeur}
+Le public envisagé comprend les étudiants et les petites équipes qui recherchent des informations dispersées dans leurs documents et qui disposent déjà d'un poste compatible. Une réponse reliée à une page limite le temps passé à retrouver l'information. Le mode local répond au besoin de garder la maîtrise du stockage, sous réserve de protéger le poste et ses données.
+
+\section{Modèle économique}
+Le tableau présenté en figure~\ref{fig:bmc} synthétise des hypothèses. Une offre pourrait associer installation, formation et support. Les coûts à étudier portent sur la maintenance des dépendances, la préparation des documents et l'assistance. Le projet n'a mesuré ni disposition à payer ni coût opérationnel récurrent.
+
+\begin{figure}[H]\centering\small
+\begin{tabularx}{\linewidth}{|L|L|L|}\hline
+\textbf{Segments et canaux} & \textbf{Valeur et relation} & \textbf{Activités et ressources}\\\hline
+Étudiants, petites équipes, démonstrations pédagogiques & Recherche avec sources, assistance locale, formation à l'usage & Intégration Windows, documentation, tests, poste compatible\\\hline
+\textbf{Partenaires envisagés} & \textbf{Coûts à évaluer} & \textbf{Recettes hypothétiques}\\\hline
+Établissements et équipes informatiques & Intégration, mise à jour et support & Installation et formation à la demande\\\hline
+\end{tabularx}
+\caption{Business Model Canvas synthétique, à valider auprès des utilisateurs}\label{fig:bmc}
+\end{figure}
+
+\section{Potentiel d'innovation}
+Un pilote pourrait comparer le temps nécessaire pour retrouver une information avec une recherche manuelle et avec le prototype. Il faudrait relever le taux de consultation des sources, les erreurs jugées critiques et les coûts d'installation. Un déploiement partagé requerrait notamment séparation des données, authentification et règles de conservation.
+\end{surligne}
+\end{sectionspecifique}
+
+\section{Synthèse du Chapitre 1}
+Le prototype s'appuie sur le RAG, l'OCR et les bandits contextuels. L'exécution et les préférences imposent des mécanismes spécifiques de contrôle et de validation. Les travaux cités justifient les choix techniques, tandis que l'évaluation du dépôt délimite les résultats du projet.
+\begin{encadre}
+Le chapitre suivant décrit leur assemblage et les conditions de reproduction sur Windows.
+\end{encadre}

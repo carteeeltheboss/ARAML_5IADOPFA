@@ -175,6 +175,40 @@ class OllamaClient:
         return embeddings
 
 
+class LlamaServerClient:
+    """Chat client for the OpenAI-compatible endpoint in llama.cpp."""
+
+    def __init__(self, base_url: str, model: str, timeout: int = 60) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.model = model
+        self.timeout = timeout
+
+    def chat(
+        self,
+        messages: list[ChatMessage],
+        temperature: float = 0.2,
+        json_mode: bool = False,
+        stop: list[str] | None = None,
+    ) -> str:
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": [message.model_dump() for message in messages],
+            "temperature": temperature,
+        }
+        if json_mode:
+            payload["response_format"] = {"type": "json_object"}
+        if stop:
+            payload["stop"] = stop
+        response = requests.post(
+            f"{self.base_url}/chat/completions", json=payload, timeout=self.timeout
+        )
+        response.raise_for_status()
+        content = response.json()["choices"][0]["message"]["content"]
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError("llama-server returned an empty chat response")
+        return content
+
+
 class MockLLM:
     """Fast, deterministic, offline mock client for unit testing and CI."""
 

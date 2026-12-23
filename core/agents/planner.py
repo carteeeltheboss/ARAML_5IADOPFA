@@ -33,13 +33,7 @@ class Plan(BaseModel):
 
 PLANNER_SYSTEM_PROMPT = """You are the Planner agent in a local multi-agent system.
 Your job is to break down the user's task into clear, minimal sequential steps.
-You have access to the following tools:
-- python_sandbox: {code: "str"}
-- file_reader: {filename: "str"}
-- file_writer: {filename: "str", content: "str"}
-- file_lister: {}
-- add_note: {title: "str", text: "str"}
-- get_note: {title: "str"}
+Use only the tools supplied in the available-tools list.
 
 You MUST respond strictly with valid JSON conforming to this schema:
 {
@@ -72,7 +66,10 @@ class PlannerAgent:
         )
 
         messages = [
-            ChatMessage(role="system", content=PLANNER_SYSTEM_PROMPT),
+            ChatMessage(
+                role="system",
+                content=f"{PLANNER_SYSTEM_PROMPT}\nAvailable tools: {json.dumps(available_tools)}",
+            ),
             ChatMessage(role="user", content=f"User Goal: {goal}\nProduce JSON plan:"),
         ]
 

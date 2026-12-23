@@ -1,12 +1,15 @@
 # ==============================================================================
 # End-to-End Document Ingestion Pipeline
-# Supports PDF (PyMuPDF), DOCX, Text/MD, and Images with OpenCV + Tesseract OCR
+# Supports PDF (PyMuPDF), DOCX, Text/MD, and Images with Tesseract OCR
 # ==============================================================================
 
 from __future__ import annotations
 
 import hashlib
 import logging
+import os
+import subprocess
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
@@ -35,24 +38,30 @@ class DocumentIngestionPipeline:
         chunk_size: int = 512,
         chunk_overlap: int = 64,
         tesseract_cmd: str = "tesseract",
+        tesseract_data: Path | None = None,
     ) -> None:
-        self.store = store or KnowledgeStore()
+        self.store = store
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
         self.tesseract_cmd = tesseract_cmd
+        self.tesseract_data = tesseract_data
 
     def parse_pdf(self, path: Path) -> list[tuple[int, str]]:
-        """Extract text page-by-page using PyMuPDF (fitz)."""
+        """Extract native text, or recognize scanned pages with no text layer."""
         import pymupdf
 
-        doc = pymupdf.open(str(path))
         pages_text: list[tuple[int, str]] = []
-        for page_num in range(len(doc)):
-            page = doc[page_num]
-            text = page.get_text()
-            if text.strip():
-                pages_text.append((page_num + 1, text))
-        doc.close()
+        with pymupdf.open(path) as doc:
+            for page in doc:
+                text = page.get_text()
+                if not text.strip() and page.get_image_info():
+                    from PIL import Image
+
+                    bitmap = page.get_pixmap(dpi=300, colorspace=pymupdf.csGRAY, alpha=False)
+                    with Image.frombytes("L", (bitmap.width, bitmap.height), bitmap.samples) as image:
+                        text = self._recognize_image(image)
+                if text.strip():
+                    pages_text.append((page.number + 1, text))
         return pages_text
 
     def parse_docx(self, path: Path) -> list[tuple[int, str]]:
@@ -77,21 +86,33 @@ class DocumentIngestionPipeline:
         return [(1, text)]
 
     def parse_image_ocr(self, path: Path) -> list[tuple[int, str]]:
-        """Extract text from image/handwriting via OpenCV preprocessing + Tesseract OCR."""
-        import pytesseract
+        """Extract text from an uploaded image."""
         from PIL import Image
+        from PIL.ImageOps import exif_transpose
 
-        pytesseract.pytesseract.tesseract_cmd = self.tesseract_cmd
+        with Image.open(path) as original, exif_transpose(original) as image:
+            with image.convert("RGB") as rgb:
+                return [(1, self._recognize_image(rgb))]
 
-        try:
-            with Image.open(path) as img:
-                if img.mode not in ("L", "RGB"):
-                    img = img.convert("RGB")
-                text = pytesseract.image_to_string(img, lang="eng+fra")
-                return [(1, text)]
-        except Exception as e:
-            logger.warning("OCR processing failed for %s: %s (using empty fallback)", path.name, e)
-            return [(1, f"[OCR Note: Image scanned without text or OCR engine unavailable ({e})]")]
+    def _recognize_image(self, image: Any) -> str:
+        command = [self.tesseract_cmd, "stdin", "stdout", "-l", "eng+fra"]
+        if self.tesseract_data:
+            command.extend(["--tessdata-dir", str(self.tesseract_data)])
+        with BytesIO() as raster:
+            image.save(raster, format="PNG")
+            try:
+                result = subprocess.run(
+                    command, input=raster.getvalue(), capture_output=True, timeout=30,
+                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+                )
+            except FileNotFoundError as exc:
+                raise RuntimeError("Install Tesseract OCR or set TESSERACT_CMD to its executable.") from exc
+            except subprocess.TimeoutExpired as exc:
+                raise RuntimeError("Tesseract OCR timed out processing a page.") from exc
+        if result.returncode:
+            details = result.stderr.decode("utf-8", errors="replace").strip()
+            raise RuntimeError(f"Tesseract OCR failed: {details}")
+        return result.stdout.decode("utf-8")
 
     def process_file(self, path: Path) -> list[Chunk]:
         """Parse, clean, and chunk a document based on its extension."""
@@ -149,6 +170,8 @@ class DocumentIngestionPipeline:
     def ingest_file(self, path: Path) -> int:
         """Parse, chunk, and commit document into ChromaDB store."""
         chunks = self.process_file(path)
+        if self.store is None:
+            self.store = KnowledgeStore()
         count = self.store.add_chunks(chunks)
         default_event_bus.emit_step(
             EventType.INGESTION,

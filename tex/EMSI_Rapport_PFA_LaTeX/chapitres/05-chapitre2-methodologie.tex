@@ -1,0 +1,244 @@
+\chapter{Méthodologie}\label{chap:methodologie}
+
+\section{Approche générale et justification des choix}
+\subsection{Méthode de développement retenue}
+La démarche est incrémentale. Un premier parcours est réduit au dialogue local, puis les passages et leurs citations sont ajoutés. Les opérations sur les fichiers sont intégrées dans un mode distinct. Le retour utilisateur est ensuite conservé en base et réutilisé par le routeur. Le dernier incrément traite le redémarrage et la reproductibilité. Un scénario exécutable est associé à chaque intégration. Cette organisation correspond aux traces du dépôt et à la présentation \cite{repo}. Elle ne présuppose ni cérémonies Scrum ni calendrier détaillé qui n'apparaissent pas dans les pièces disponibles.
+
+\subsection{Tableau de justification des choix technologiques}
+\begin{tableau}{Choix technologiques}{tab:choix-technologiques}
+\begin{tabularx}{\linewidth}{|L|L|L|L|}\hline
+\textbf{Technologie} & \textbf{Raison du choix} & \textbf{Autre option} & \textbf{Critère décisif}\\\hline
+Python et Streamlit & Raccordement direct aux bibliothèques et aux tests d'interface & Frontend JavaScript et API spécifique & Intégration de la démonstration sur un poste\\\hline
+ChromaDB et ONNX & Index persistant et calcul vectoriel local & Recherche lexicale seule ou service vectoriel distant & Recherche sémantique et conservation de la provenance\\\hline
+SQLite & Interactions et retours reliés par un identifiant & Fichiers JSON indépendants & Transactions et état réutilisable\\\hline
+llama-server et GGUF Qwen & Réutilisation du fichier modèle sur le poste & Ollama ou API distante & Disponibilité du modèle quantifié et interface locale\\\hline
+PyMuPDF et Tesseract & Extraction native et lecture d'images avec la même chaîne documentaire & OCR sur toutes les pages & Utilisation de la couche texte quand elle existe\\\hline
+Git et scripts Python & Historique des changements et vérifications répétables & Vérification uniquement manuelle & Reconstruction et traçabilité des résultats\\\hline
+\end{tabularx}
+\end{tableau}
+
+\section{Outils et environnement technique}
+\subsection{Environnement de développement}
+La validation utilise Windows, Python 3.13, Streamlit~1.69, ChromaDB~1.5.9 et Tesseract~5.4. Le poste dispose d'une RTX~4070 Laptop avec environ 8\,Go de mémoire vidéo et de 32\,Go de mémoire système. La génération utilise Qwen2.5-Coder-7B-Instruct au format GGUF Q4\_K\_M. Les ressources de l'encodeur ONNX et les données de langue de Tesseract sont préparées au préalable. Le serveur de modèle écoute sur le port~8080 et Streamlit sur le port~8501, sur la boucle locale. Le fichier \texttt{requirements-local.txt} et le lanceur Python décrivent l'installation Windows vérifiée.
+
+Le dépôt contient également une configuration Docker Compose avec Ollama et une chaîne de surveillance de répertoire. Les mesures de ce rapport concernent l'exécution native Windows, la collection de l'interface et le chargement par llama-server. Un redémarrage sur un poste partagé ou un déploiement réseau impliquerait une configuration et des tests spécifiques.
+
+\subsection{Données utilisées}
+\begin{tableau}{Jeux de données et usages}{tab:datasets}
+\begin{tabularx}{\linewidth}{|L|L|L|}\hline
+\textbf{Jeu} & \textbf{Contenu} & \textbf{Usage}\\\hline
+Corpus de récupération & Six documents du dépôt, 18 passages, 30 questions avec source attendue et réponse de référence & Classement des sources et recouvrement lexical\\\hline
+Images de référence & Deux images générées, dont une police d'apparence manuscrite & Mesure de la transcription avec Tesseract\\\hline
+Fichiers de répétition & Présentation du projet, JPEG généré et PDF mixte avec page raster française & Vérification de l'extraction au résultat affiché\\\hline
+Interactions de test & Demandes de lecture et d'écriture, évaluations et corrections de démonstration & Vérification de la persistance en deux processus\\\hline
+\end{tabularx}
+\end{tableau}
+Les scénarios automatisés utilisent des index et bases temporaires. Les cas de test ne constituent pas un corpus d'entraînement de préférences. La validation sur des notes anonymisées avec transcription humaine reste à effectuer.
+
+\section{Architecture de la solution}
+\subsection{Architecture générale du système}
+La figure~\ref{fig:architecture} représente les composants de la démonstration. L'interface transmet demandes et fichiers à la couche Python. La voie documentaire traite les fichiers et interroge ChromaDB. Le dialogue et la formulation de la réponse enrichie passent par le client HTTP du modèle. Les outils de travail ne sont activés que pour le mode explicite. Les évaluations et corrections sont enregistrées dans SQLite et l'export JSONL s'appuie sur les paires formées à partir des corrections.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[every node/.style={font=\small,align=center},
+  box/.style={draw=emsibleuclair,fill=grisfond,rounded corners,text width=3cm,minimum height=0.85cm}]
+\node[box] (ui) at (0,2) {Streamlit\\Conversation, sources, activité};
+\node[box] (co) at (4.2,2) {Coordination Python\\Mode et flux};
+\node[box] (lm) at (8.4,2) {llama-server\\Qwen GGUF};
+\node[box] (docs) at (0,0) {PyMuPDF / Tesseract\\Extraction par page};
+\node[box] (db) at (4.2,0) {ChromaDB / MiniLM\\Index documentaire};
+\node[box] (sql) at (8.4,0) {SQLite\\Retours et corrections};
+\node[box] (tools) at (4.2,-2) {Outils de travail\\Fichiers et notes};
+\draw[->] (ui)--(co);
+\draw[<->] (co)--(lm);
+\draw[->] (ui)--(docs);
+\draw[->] (docs)--(db);
+\draw[<->] (co)--(db);
+\draw[<->] (co)--(sql);
+\draw[->] (co.west) -- ++(-0.45,0) |- (tools.west);
+\end{tikzpicture}
+\caption{Architecture de l'exécution Windows locale}\label{fig:architecture}
+\end{figure}
+
+\subsection{Diagrammes UML}
+Les figures~\ref{fig:cas-utilisation}, \ref{fig:classes} et \ref{fig:sequence} présentent les vues fonctionnelle, logique et séquentielle. L'annexe~\ref{ann:uml} complète ces vues par les flux d'activité et de déploiement.
+
+\begin{figure}[H]\centering\small
+\begin{tabularx}{0.94\linewidth}{|P{3cm}|L|L|}\hline
+\textbf{Acteur} & \textbf{Cas d'utilisation} & \textbf{Résultat}\\\hline
+Utilisateur & Converser, importer un fichier, interroger une source & Réponse, citations et événements de la session\\\hline
+Utilisateur & Demander une action de travail & Fichier créé ou résultat d'un outil\\\hline
+Utilisateur & Évaluer, corriger ou exporter & Retour conservé et paires exportables\\\hline
+\end{tabularx}
+\caption{Vue des cas d'utilisation}\label{fig:cas-utilisation}
+\end{figure}
+
+\begin{figure}[H]\centering\small
+\begin{tabularx}{0.94\linewidth}{|L|L|L|}\hline
+\textbf{Composant} & \textbf{Responsabilité} & \textbf{Dépendance principale}\\\hline
+\texttt{DocumentIngestionPipeline} & Extraction et construction des passages & \texttt{KnowledgeStore}\\\hline
+\texttt{KnowledgeStore} & Indexation et classement hybride & Collection ChromaDB\\\hline
+\texttt{LlamaServerClient} & Sérialisation des échanges de dialogue & API HTTP locale\\\hline
+\texttt{AgentCrew} & Planification, exécution et critique & Registre d'outils de travail\\\hline
+\texttt{FeedbackManager} & Enregistrement et export & Base SQLite\\\hline
+\end{tabularx}
+\caption{Vue logique des principaux composants Python}\label{fig:classes}
+\end{figure}
+
+\begin{figure}[H]\centering\small
+\begin{tabularx}{0.94\linewidth}{|P{1.3cm}|L|L|}\hline
+\textbf{Ordre} & \textbf{Échange} & \textbf{Information transférée}\\\hline
+1 & Utilisateur $\rightarrow$ Interface & Question posée en mode documentaire\\\hline
+2 & Coordination $\rightarrow$ Index & Question encodée et critères lexicaux\\\hline
+3 & Index $\rightarrow$ Coordination & Passages classés et provenance\\\hline
+4 & Coordination $\leftrightarrow$ Modèle & Question, passages, réponse produite\\\hline
+5 & Interface $\rightarrow$ Utilisateur & Réponse et sources inspectables\\\hline
+\end{tabularx}
+\caption{Séquence de référence pour une question documentaire}\label{fig:sequence}
+\end{figure}
+
+\section{Modélisation et conception détaillée}
+\subsection{Modèle de données (ERD)}
+\begin{figure}[H]\centering\small
+\begin{tabularx}{0.96\linewidth}{|L|L|L|}\hline
+\textbf{Entité} & \textbf{Données principales} & \textbf{Relation}\\\hline
+\texttt{interactions} & Identifiant, requête, réponse, route, outils, durée & Une interaction peut recevoir plusieurs retours\\\hline
+\texttt{feedback} & Identifiant, interaction, note, correction et date & Chaque retour désigne une interaction\\\hline
+\texttt{preference\_pairs} & Identifiant, prompt, réponse choisie et réponse rejetée & L'identifiant d'interaction permet de relier une paire à sa provenance\\\hline
+Passage ChromaDB & Texte, vecteur, source et page & Index séparé du stockage relationnel\\\hline
+\end{tabularx}
+\caption{Modèle relationnel des retours et mémoire documentaire associée}\label{fig:erd}
+\end{figure}
+
+\paragraph{Ingestion.}
+PyMuPDF récupère le texte natif au niveau de la page. Une page sans texte contenant une image peut être rendue à 300\,dpi puis soumise à Tesseract. Les images déposées sont transcrites en anglais et en français selon la configuration de l'OCR. Les passages utilisent une taille cible de 512 caractères et un recouvrement de 64 caractères. Les identifiants combinent le hash du fichier, la page et le numéro du passage. La réintégration d'un fichier inchangé met à jour les mêmes entrées. Un contenu modifié produit un autre hash, ce qui rend nécessaire une règle de remplacement si plusieurs versions doivent être gérées.
+
+\paragraph{Recherche.}
+Pour chaque requête, l'encodeur calcule un vecteur partagé entre la recherche dense et la recherche de candidats filtrée par expressions. Le classement combine trois scores :
+\[
+s = 0{,}55\,s_{\mathrm{dense}} + 0{,}25\,s_{\mathrm{mots}} + 0{,}20\,s_{\mathrm{expressions}}.
+\]
+La fenêtre de candidats est bornée et le mode documentaire retient jusqu'à trois passages dans le flux de génération. Le prompt associe les contenus complets aux pages et demande une réponse d'insuffisance si la preuve manque. Le panneau de sources rend les passages consultables. La vérification factuelle est une activité d'évaluation distincte.
+
+\paragraph{Routage et outils.}
+Auto utilise LinUCB pour arbitrer entre conversation et recherche quand l'index contient des documents. Il utilise la dernière évaluation de chaque réponse admissible et un terme de pénalisation de durée. La voie des tâches de travail est sélectionnée explicitement. Elle peut consulter ou créer des fichiers et gérer des notes temporaires. Le registre de cette voie exclut l'exécution arbitraire de Python. Une création refuse de remplacer un fichier existant. La critique du résultat ne se substitue pas aux contrôles de chemins assurés par les outils.
+
+\subsection{Maquettes UI/UX}
+L'interface est organisée autour du choix de mode en marge, de la conversation et de l'activité. Le panneau de sources et le formulaire de correction ne s'affichent que lorsqu'ils correspondent à une réponse. Les figures~\ref{fig:maquette-1} et \ref{fig:maquette-2} montrent les deux vues conceptuelles.
+
+\begin{figure}[H]\centering
+  \begin{subfigure}[t]{0.48\linewidth}\centering
+    \fbox{\parbox{0.88\linewidth}{\small Mode : Ask documents\par Fichiers à indexer\par Question et réponse\par Sources : fichier, page, passage}}
+    \caption{Interaction documentaire}\label{fig:maquette-1}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\linewidth}\centering
+    \fbox{\parbox{0.88\linewidth}{\small Mode : Workspace task\par Demande et résultat\par Activité : plan et appel d'outil\par Feedback : évaluer ou corriger}}
+    \caption{Tâche et retour}\label{fig:maquette-2}
+  \end{subfigure}
+  \caption{Maquettes des parcours de démonstration}\label{fig:maquettes}
+\end{figure}
+
+\begin{surligne}
+\section{Plan de développement : Sprints}
+\begin{tableau}{Plan de développement par sprint}{tab:sprints}
+\begin{tabularx}{\linewidth}{|P{1.6cm}|L|L|P{2.1cm}|}\hline
+\textbf{Sprint} & \textbf{Tâches} & \textbf{Livrable} & \textbf{État}\\\hline
+1 & Dialogue local et choix de mode & Application et génération Qwen & Vérifié\\\hline
+2 & Import, OCR, classement et citations & Parcours documentaire & Vérifié\\\hline
+3 & Outils, SQLite et export & Tâche et feedback & Vérifié\\\hline
+4 & Relance, routage et évaluation & Lanceur et tests d'intégration & Vérifié\\\hline
+\end{tabularx}
+\end{tableau}
+Ce regroupement restitue les incréments techniques. Les durées individuelles ne sont pas documentées.
+\end{surligne}
+
+\begin{sectionspecifique}{GP}{Gestion de Projet}
+\begin{surligne}
+\section{Fiche de cadrage du projet}
+\begin{tableau}{Fiche de cadrage}{tab:cadrage}
+\begin{tabularx}{\linewidth}{|P{5.0cm}|L|}\hline
+\textbf{Champ} & \textbf{Valeur}\\\hline
+Cadre & PFA EMSI, groupe 5IADO-G2, année 2026--2027\\\hline
+Équipe & Karim Hanfaoui et Imane Kafif\\\hline
+Encadrement pédagogique & Mme Kaoutar Karboub\\\hline
+Jalons datés disponibles & Évaluation archivée en novembre et contrôle intégré en décembre 2026\\\hline
+Dates contractuelles et budget & Non documentés dans les pièces consultées\\\hline
+Facteurs clés de succès & Démonstration locale, provenance inspectable, actions bornées et état persistant\\\hline
+\end{tabularx}
+\end{tableau}
+
+\section{Méthode de gestion et organisation}
+\subsection{Méthode de développement}
+Le pilotage s'appuie sur les modules, les scénarios vérifiables et les changements documentés. Un incrément est considéré intégré lorsqu'une action visible dans l'interface peut être reproduite et que le résultat est contrôlé sur la source ou le fichier correspondant.
+
+\subsection{Répartition des tâches}
+\begin{tableau}{Répartition des tâches}{tab:repartition}
+\begin{tabularx}{\linewidth}{|L|L|L|}\hline
+\textbf{Membre} & \textbf{Rôle documenté} & \textbf{Périmètre}\\\hline
+Karim Hanfaoui & Coauteur & Projet et livrables communs\\\hline
+Imane Kafif & Coautrice & Projet et livrables communs\\\hline
+\end{tabularx}
+\end{tableau}
+Les documents disponibles identifient les coauteurs. Une ventilation nominative des tâches ne peut être reconstituée de manière fiable.
+
+\section{Planification : Diagramme de Gantt}
+\begin{figure}[H]\centering\small
+\begin{tabularx}{0.94\linewidth}{|L|c|c|c|c|}\hline
+\textbf{Lot} & \textbf{P1} & \textbf{P2} & \textbf{P3} & \textbf{P4}\\\hline
+Environnement et dialogue & \cellcolor{emsibleu!20} & & &\\\hline
+Documents et OCR & & \cellcolor{emsibleu!20} & &\\\hline
+Outils et préférences & & & \cellcolor{emsibleu!20} &\\\hline
+Redémarrage et répétition & & & & \cellcolor{emsibleu!20}\\\hline
+\end{tabularx}
+\caption{Gantt logique des dépendances, par phase de livraison}\label{fig:gantt}
+\end{figure}
+Le Gantt indique l'ordre de dépendance P1 à P4. Il ne porte pas d'échelle calendaire.
+
+\subsection{Tableau des jalons et livrables}
+\begin{tableau}{Jalons et livrables}{tab:jalons}
+\begin{tabularx}{\linewidth}{|L|L|L|}\hline
+\textbf{Jalon} & \textbf{Livrable} & \textbf{Trace de validation}\\\hline
+J1 -- Mise en service & Chat sur le poste & Réponse du modèle local\\\hline
+J2 -- Perception & Index et citations & Page correcte sur PDF et page raster\\\hline
+J3 -- Actions et mémoire & Outils et retour persistant & Fichier écrit et correction exportée\\\hline
+J4 -- Répétition & Lanceur et contrôles & Services démarrés et état retrouvé\\\hline
+\end{tabularx}
+\end{tableau}
+
+\section{Gestion des risques}
+\begin{tableau}{Registre des risques}{tab:risques}
+\begin{tabularx}{\linewidth}{|L|P{2.7cm}|L|}\hline
+\textbf{Risque} & \textbf{Effet} & \textbf{Mesure de réduction}\\\hline
+Incompatibilité de dépendances & Démonstration bloquée & Installation séparée et contrôle dans un environnement neuf\\\hline
+OCR erroné & Code ou date incorrecte & Comparaison à une transcription et inspection du passage\\\hline
+Outil hors périmètre & Effet sur un fichier inattendu & Registre limité, contrôle de chemin et refus d'écrasement\\\hline
+Métrique mal interprétée & Conclusion excessive & Identifier chaque jeu, distinguer simulation et mesure\\\hline
+Peu de préférences réelles & Adaptation peu évaluée & Collecte explicite et comparaison sur données réservées\\\hline
+\end{tabularx}
+\end{tableau}
+
+\section{Suivi et contrôle}
+\subsection{Indicateurs de performance (KPIs)}
+Le suivi retient les étapes vérifiées, le succès des scénarios, la présence de la source dans les premiers résultats et la disponibilité après relance. La couverture de lignes et le respect des délais ne sont pas calculés, faute de mesure et de calendrier de référence.
+\begin{figure}[H]\centering
+\fbox{\parbox{0.88\linewidth}{\centering Dialogue vérifié $\rightarrow$ Documents vérifiés $\rightarrow$ Actions et retours vérifiés $\rightarrow$ Relance vérifiée}}
+\caption{Suivi de l'avancement par incréments vérifiables}\label{fig:suivi}
+\end{figure}
+
+\subsection{Compte-rendu des réunions}
+Les décisions et arbitrages documentés sont repris en annexe~\ref{ann:pv}. Les pièces consultées ne contiennent pas de compte rendu signé permettant d'attribuer des interventions ou des dates de réunion.
+
+\section{Bilan de la gestion de projet}
+\begin{tableau}{Bilan de la gestion de projet}{tab:bilan-gp}
+\begin{tabularx}{\linewidth}{|L|L|L|}\hline
+\textbf{Apport} & \textbf{Difficulté} & \textbf{Leçon}\\\hline
+Scénarios vérifiables de bout en bout & Divergence entre anciens et nouveaux parcours & Décrire la configuration réellement testée\\\hline
+Relance reproductible & Dépendances spécifiques à Windows & Vérifier l'installation dans un environnement propre\\\hline
+Sources inspectables & Échec d'une recherche sur la présentation complète & Tester également sur des documents plus longs\\\hline
+\end{tabularx}
+\end{tableau}
+\end{surligne}
+\end{sectionspecifique}
+
+\section{Synthèse du Chapitre 2}
+L'architecture associe une interface, un serveur d'inférence local, une mémoire documentaire et une base de retours. Le parcours utilisateur et les limites des outils sont explicités. Les tests du chapitre suivant se concentrent sur les résultats observés et sur la conservation des données.

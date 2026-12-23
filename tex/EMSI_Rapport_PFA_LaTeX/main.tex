@@ -1,0 +1,44 @@
+% ============================================================
+%  RAPPORT DE PROJET DE FIN D'ANNÉE - EMSI
+%  Compilation : pdfLaTeX + Biber  (ou : latexmk -pdf main.tex)
+% ============================================================
+\documentclass[11pt,a4paper,oneside]{report}
+\usepackage{emsi-pfa}
+\input{config}
+\addbibresource{references.bib}
+
+\begin{document}
+
+% ---------- Pages liminaires ----------
+\hypersetup{pageanchor=false}
+\input{chapitres/00-page-de-garde}
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}\setcounter{page}{2}
+\input{chapitres/01-pages-liminaires}
+
+\cleardoublepage\phantomsection\addcontentsline{toc}{chapter}{Table des Matières}
+\renewcommand{\contentsname}{Table des Matières}
+\tableofcontents
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{Liste des Figures}
+\renewcommand{\listfigurename}{Liste des Figures}
+\listoffigures
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{Liste des Tableaux}
+\renewcommand{\listtablename}{Liste des Tableaux}
+\listoftables
+\input{chapitres/02-abreviations}
+
+% ---------- Corps du rapport ----------
+\clearpage\pagenumbering{arabic}
+\input{chapitres/03-introduction}
+\input{chapitres/04-chapitre1-litterature}
+\input{chapitres/05-chapitre2-methodologie}
+\input{chapitres/06-chapitre3-resultats}
+\input{chapitres/07-chapitre4-discussion}
+\input{chapitres/08-conclusion}
+\input{chapitres/09-references}
+
+% ---------- Annexes ----------
+\debutannexes
+\input{chapitres/10-annexes}
+
+\end{document}

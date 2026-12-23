@@ -43,7 +43,9 @@ def read_workspace_file(filename: str, workspace_root: Path | None = None) -> st
     return target.read_text(encoding="utf-8", errors="replace")
 
 
-def write_workspace_file(filename: str, content: str, workspace_root: Path | None = None) -> str:
+def write_workspace_file(
+    filename: str, content: str, workspace_root: Path | None = None, *, overwrite: bool = True,
+) -> str:
     """Create or overwrite a file strictly inside the workspace."""
     target = _resolve_safe_path(filename, workspace_root)
 
@@ -52,7 +54,8 @@ def write_workspace_file(filename: str, content: str, workspace_root: Path | Non
         raise PermissionError(f"File extension '{ext}' is not permitted in workspace.")
 
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(content, encoding="utf-8")
+    with target.open("w" if overwrite else "x", encoding="utf-8") as stream:
+        stream.write(content)
     return f"Successfully wrote {len(content)} characters to '{filename}'."
 
 

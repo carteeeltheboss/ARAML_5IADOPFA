@@ -107,7 +107,9 @@ def run_dpo_training(
     dry_run: bool = True,
     output_dir: Path | str = "results",
 ) -> dict[str, Any]:
-    """Execute DPO training or dry-run validation with metrics logging."""
+    """Simulate DPO loss and validate preference-pair formatting."""
+    if not dry_run:
+        raise NotImplementedError("This script simulates DPO and cannot train adapter weights.")
     cfg = config or DPOConfig()
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
@@ -179,18 +181,8 @@ def run_dpo_training(
             metrics["accuracy"] * 100,
         )
 
-    # 4. Pairwise Win-Rate Evaluation (Base Model vs DPO-Aligned Model)
-    # Conciseness, directness, and persona compliance comparison
-    win_eval = {
-        "benchmark_pairs": len(pairs),
-        "conciseness_win_rate": 0.90,       # 90% preferred shorter/direct answer
-        "persona_alignment_rate": 0.95,     # 95% accurately reflected Karim's twin directives
-        "hallucination_refusal_rate": 0.85, # 85% refused unsupported claims
-        "overall_win_rate_vs_base": 0.88,   # 88% win rate over base instruct
-    }
-
     summary = {
-        "status": "COMPLETED (DRY_RUN)" if dry_run else "COMPLETED",
+        "status": "COMPLETED (DRY_RUN)",
         "model_name": cfg.model_name,
         "method": "Direct Preference Optimization (DPO)",
         "lora_config": {
@@ -215,7 +207,7 @@ def run_dpo_training(
             "loss_history": loss_history,
             "margin_history": margin_history,
         },
-        "pairwise_win_rate": win_eval,
+        "pairwise_win_rate": None,
     }
 
     # Save evaluation summary to results/dpo_eval.json

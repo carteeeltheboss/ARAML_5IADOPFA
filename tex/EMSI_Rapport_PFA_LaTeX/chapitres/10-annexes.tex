@@ -1,0 +1,70 @@
+\chapter[Cahier des Charges Fonctionnel]{\surl{Cahier des Charges Fonctionnel}}\label{ann:cahier}
+\begin{tableau}{Exigences et critères d'acceptation}{tab:exigences}
+\begin{tabularx}{\linewidth}{|P{1.5cm}|L|L|}\hline
+\textbf{ID} & \textbf{Exigence} & \textbf{Critère}\\\hline
+F1 & Converser avec le modèle local & Réponse obtenue après démarrage de Qwen\\\hline
+F2 & Indexer et interroger les documents & Réponse, source et page vérifiables\\\hline
+F3 & Traiter une page raster et une image & Transcription exploitable et provenance conservée\\\hline
+F4 & Exécuter une tâche explicite & Fichier attendu dans l'espace autorisé, sans écrasement\\\hline
+F5 & Enregistrer puis exporter un retour & Correction exportée après relance\\\hline
+NF1 & Exécuter sur le poste de démonstration & Lancement Windows vérifié et services en boucle locale\\\hline
+NF2 & Isoler les essais des données de travail & Index et base temporaires pour le scénario automatisé\\\hline
+\end{tabularx}
+\end{tableau}
+
+\chapter{Extraits de code source}\label{ann:code}
+Le dépôt complet est accessible à l'adresse \url{https://github.com/carteeeltheboss/ARAML_5IADOPFA}. L'extrait suivant reprend la combinaison des signaux de classement de \texttt{memory/store.py}. Les trois termes sont associés au même passage candidat.
+\begin{lstlisting}[language=Python,caption={Score de reclassement hybride}]
+hybrid_score = (0.55 * dense_score) + (0.25 * lexical_score) + (0.20 * phrase_score)
+\end{lstlisting}
+
+\section{Reproduction}
+Les commandes sont à exécuter depuis la racine du dépôt après préparation de Python et du modèle. Les chemins temporaires évitent de modifier les rapports d'évaluation archivés.
+\begin{lstlisting}[caption={Installation, exécution et vérification sous Windows}]
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-local.txt
+.\.venv\Scripts\python.exe scripts/run_local.py
+.\.venv\Scripts\python.exe scripts/check_local.py
+.\.venv\Scripts\python.exe -m eval.run_eval --suite rag --rag-local --rag-output "$env:TEMP/araml-retrieval"
+.\.venv\Scripts\python.exe -m eval.run_eval --suite ocr --ocr-images chemin/manifest.json --ocr-output "$env:TEMP/araml-ocr"
+\end{lstlisting}
+Le contrôle peut être lancé dans un second terminal lorsque le serveur est prêt. Le README documente l'installation de Tesseract et des données anglaises et françaises. Le manifeste OCR fournit un nom de fichier relatif et le texte attendu pour chaque image.
+
+\chapter[Diagrammes UML complets]{\surl{Diagrammes UML complets}}\label{ann:uml}
+Les vues des cas d'utilisation, des composants Python et de la séquence RAG figurent respectivement aux figures~\ref{fig:cas-utilisation}, \ref{fig:classes} et \ref{fig:sequence}. Les vues suivantes détaillent les bifurcations et le déploiement.
+
+\begin{figure}[H]\centering
+\begin{tabularx}{0.94\linewidth}{|L|L|}\hline
+\textbf{Condition} & \textbf{Activité et suite}\\\hline
+Import PDF avec texte & Extraire les pages puis indexer avec provenance\\\hline
+Import raster & Transcrire avec Tesseract puis indexer le texte extrait\\\hline
+Question documentaire & Classer les passages puis générer et afficher les sources\\\hline
+Action explicitement demandée & Planifier, contrôler le chemin, appeler l'outil puis examiner le résultat\\\hline
+Correction saisie & Enregistrer le retour et préparer la paire exportable\\\hline
+\end{tabularx}
+\caption{Vue d'activités par type d'entrée}\label{fig:ann-activites}
+\end{figure}
+
+\begin{figure}[H]\centering
+\begin{tabularx}{0.94\linewidth}{|L|L|}\hline
+\textbf{Composant sur le poste} & \textbf{Accès et stockage}\\\hline
+Navigateur et Streamlit & Service local sur \texttt{127.0.0.1:8501}\\\hline
+Serveur Qwen & API de dialogue sur \texttt{127.0.0.1:8080}\\\hline
+ChromaDB et SQLite & Index sous \texttt{data/chroma}, retours dans \texttt{data/twin.db}\\\hline
+Fichiers de travail & Répertoire \texttt{data/workspace}\\\hline
+\end{tabularx}
+\caption{Vue de déploiement de la démonstration Windows}\label{fig:ann-deploiement}
+\end{figure}
+
+\chapter[Procès-verbaux de réunion]{\surl{Procès-verbaux de réunion}}\label{ann:pv}
+Les pièces utilisées ne comportent pas de procès-verbaux signés. Le tableau restitue les décisions techniques identifiables et le support permettant de les vérifier.
+
+\begin{tableau}{Synthèse des décisions documentées}{tab:decisions}
+\begin{tabularx}{\linewidth}{|L|L|}\hline
+\textbf{Décision} & \textbf{Élément de vérification}\\\hline
+Utiliser le GGUF Qwen existant et lancer les services en local & Lanceur Windows et README\\\hline
+Recourir à Tesseract lorsqu'une page est raster & Pipeline d'ingestion et répétition OCR\\\hline
+Séparer Auto des actions de travail & Interface et registre de la voie de travail\\\hline
+Qualifier les résultats par type de preuve & Rapport d'évaluation, présentation et script de démonstration\\\hline
+\end{tabularx}
+\end{tableau}
